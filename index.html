@@ -1,0 +1,2984 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>SITARA - Sistem Absensi Saka Wira Kartika</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+  <style>
+    /* ==========================================================================
+       SITARA DESIGN TOKENS (SAKA WIRA KARTIKA OFFICIAL PALETTE)
+       ========================================================================== */
+    :root {
+      --bg-canvas: #F6F8F6;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #EDF2EE;
+      --border-color: #D4DDD6;
+      --text-primary: #132019;
+      --text-secondary: #48594F;
+
+      --brand-primary: #1B4332;
+      --brand-hover: #245741;
+      --brand-on-primary: #FFFFFF;
+      --accent-gold: #8A6518;
+      --accent-gold-bright: #B68B2D;
+      --accent-gold-bg: #FCF6E8;
+
+      --status-hadir-text: #14532D;
+      --status-hadir-bg: #DCFCE7;
+      --status-hadir-border: #86EFAC;
+
+      --status-izin-text: #1E3A8A;
+      --status-izin-bg: #DBEAFE;
+      --status-izin-border: #93C5FD;
+
+      --status-sakit-text: #78350F;
+      --status-sakit-bg: #FEF3C7;
+      --status-sakit-border: #FCD34D;
+
+      --status-alfa-text: #7F1D1D;
+      --status-alfa-bg: #FEE2E2;
+      --status-alfa-border: #FCA5A5;
+
+      --danger-text: #991B1B;
+      --danger-bg: #FEE2E2;
+      --danger-solid: #B91C1C;
+
+      --shadow-sm: 0 1px 2px rgba(19, 32, 25, 0.06);
+      --shadow-md: 0 6px 18px rgba(19, 32, 25, 0.10);
+      --focus-ring: #B68B2D;
+    }
+
+    html.dark {
+      --bg-canvas: #0D1712;
+      --bg-surface: #14221B;
+      --bg-elevated: #1C2E25;
+      --border-color: #2A4235;
+      --text-primary: #F1F5F2;
+      --text-secondary: #A6B8AD;
+
+      --brand-primary: #1B4332;
+      --brand-hover: #255B44;
+      --brand-on-primary: #FFFFFF;
+      --accent-gold: #E4C067;
+      --accent-gold-bright: #E4C067;
+      --accent-gold-bg: #272112;
+
+      --status-hadir-text: #86EFAC;
+      --status-hadir-bg: #133622;
+      --status-hadir-border: #1F5736;
+
+      --status-izin-text: #93C5FD;
+      --status-izin-bg: #172B4D;
+      --status-izin-border: #25457A;
+
+      --status-sakit-text: #FCD34D;
+      --status-sakit-bg: #3D2B10;
+      --status-sakit-border: #63461B;
+
+      --status-alfa-text: #FCA5A5;
+      --status-alfa-bg: #3F171A;
+      --status-alfa-border: #6E272C;
+
+      --danger-text: #FCA5A5;
+      --danger-bg: #3F171A;
+      --danger-solid: #DC2626;
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+      --focus-ring: #E4C067;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    button:not(:disabled), a[href], select:not(:disabled), input[type="checkbox"]:not(:disabled) {
+      cursor: pointer;
+    }
+
+    button:disabled, input:disabled, select:disabled, textarea:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    /* Kamera WAJIB TANPA MIRROR */
+    video.camera-no-mirror {
+      transform: none !important;
+      -webkit-transform: none !important;
+    }
+
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .surface-elevated {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+    }
+
+    .text-muted { color: var(--text-secondary); }
+    .border-base { border-color: var(--border-color); }
+
+    /* Wadah logo putih murni di mode terang dan gelap */
+    .logo-white-box {
+      background-color: #FFFFFF !important;
+      border: 1.5px solid #B68B2D;
+    }
+
+    .form-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0.5rem 0.75rem;
+      border-radius: 0.5rem;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 0.9375rem;
+      transition: border-color 0.15s ease;
+    }
+
+    .form-input:hover:not(:disabled) { border-color: var(--accent-gold-bright); }
+    .form-input.is-invalid { border-color: var(--danger-solid); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 44px;
+      padding: 0.5rem 1rem;
+      border-radius: 0.5rem;
+      font-weight: 600;
+      font-size: 0.875rem;
+      border: 1px solid transparent;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background-color: var(--brand-primary);
+      color: var(--brand-on-primary);
+      border-color: var(--brand-primary);
+    }
+    .btn-primary:hover:not(:disabled) { background-color: var(--brand-hover); border-color: var(--brand-hover); }
+
+    .btn-gold {
+      background-color: #B68B2D;
+      color: #FFFFFF;
+      border-color: #B68B2D;
+    }
+    .btn-gold:hover:not(:disabled) { background-color: #9C7522; border-color: #9C7522; }
+
+    .btn-secondary {
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--border-color);
+    }
+    .btn-secondary:hover:not(:disabled) { background-color: var(--bg-elevated); border-color: var(--accent-gold-bright); }
+
+    .btn-danger {
+      background-color: var(--danger-solid);
+      color: #FFFFFF;
+      border-color: var(--danger-solid);
+    }
+    .btn-danger:hover:not(:disabled) { filter: brightness(0.92); }
+
+    .status-btn {
+      min-height: 40px;
+      min-width: 58px;
+      padding: 0.35rem 0.5rem;
+      border-radius: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .status-btn:hover:not(:disabled) { background-color: var(--bg-elevated); color: var(--text-primary); }
+    .status-btn[data-status="Hadir"].is-active { background-color: var(--status-hadir-bg); color: var(--status-hadir-text); border-color: var(--status-hadir-border); font-weight: 700; }
+    .status-btn[data-status="Izin"].is-active { background-color: var(--status-izin-bg); color: var(--status-izin-text); border-color: var(--status-izin-border); font-weight: 700; }
+    .status-btn[data-status="Sakit"].is-active { background-color: var(--status-sakit-bg); color: var(--status-sakit-text); border-color: var(--status-sakit-border); font-weight: 700; }
+    .status-btn[data-status="Alfa"].is-active { background-color: var(--status-alfa-bg); color: var(--status-alfa-text); border-color: var(--status-alfa-border); font-weight: 700; }
+
+    .badge-status {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.1875rem 0.55rem;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid transparent;
+    }
+    .badge-hadir { background-color: var(--status-hadir-bg); color: var(--status-hadir-text); border-color: var(--status-hadir-border); }
+    .badge-izin { background-color: var(--status-izin-bg); color: var(--status-izin-text); border-color: var(--status-izin-border); }
+    .badge-sakit { background-color: var(--status-sakit-bg); color: var(--status-sakit-text); border-color: var(--status-sakit-border); }
+    .badge-alfa { background-color: var(--status-alfa-bg); color: var(--status-alfa-text); border-color: var(--status-alfa-border); }
+    .badge-gold { background-color: var(--accent-gold-bg); color: var(--accent-gold); border-color: var(--accent-gold-bright); }
+    .badge-neutral { background-color: var(--bg-elevated); color: var(--text-secondary); border-color: var(--border-color); }
+
+    .filter-pill {
+      min-height: 40px;
+      padding: 0.375rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .filter-pill.is-active {
+      background-color: var(--brand-primary);
+      color: #FFFFFF;
+      border-color: var(--brand-primary);
+    }
+
+    /* Desktop Sidebar */
+    .desktop-sidebar {
+      width: 272px;
+      background-color: #1B4332;
+      color: #F1F5F2;
+      border-right: 1px solid #265943;
+    }
+    .nav-item-desktop {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      width: 100%;
+      min-height: 44px;
+      padding: 0.6rem 0.875rem;
+      border-radius: 0.5rem;
+      color: #D2DFD7;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .nav-item-desktop:hover { background-color: rgba(255, 255, 255, 0.08); color: #FFFFFF; }
+    .nav-item-desktop.is-active { background-color: #245741; color: #FFFFFF; font-weight: 700; }
+    .nav-item-desktop.is-active::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 8px; bottom: 8px;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+      background-color: #B68B2D;
+    }
+
+    /* Mobile Bottom Nav */
+    .mobile-bottom-nav {
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .nav-item-mobile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.15rem;
+      min-height: 54px;
+      min-width: 44px;
+      flex: 1;
+      color: var(--text-secondary);
+      font-size: 0.7rem;
+      font-weight: 600;
+      position: relative;
+    }
+    .nav-item-mobile.is-active { color: var(--brand-primary); font-weight: 700; }
+    html.dark .nav-item-mobile.is-active { color: var(--accent-gold-bright); }
+    .nav-item-mobile.is-active::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 18%; right: 18%;
+      height: 3px;
+      border-radius: 0 0 3px 3px;
+      background-color: var(--accent-gold-bright);
+    }
+
+    .modal-backdrop { background-color: rgba(13, 23, 18, 0.72); }
+
+    @media (max-width: 1023px) {
+      .main-scroll-area { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+    }
+
+    /* ==========================================================================
+       PRINT STYLES (OFFICIAL SAKA WIRA KARTIKA REPORTS)
+       ========================================================================== */
+    #print-report-container { display: none; }
+
+    @media print {
+      body { background: #FFFFFF !important; color: #000000 !important; }
+      #login-screen, #app-shell, #toast-container, #modal-root, #mobile-drawer, #global-logo-file-input { display: none !important; }
+      #print-report-container {
+        display: block !important;
+        width: 100%;
+        color: #000000;
+        font-family: 'Plus Jakarta Sans', Arial, sans-serif;
+      }
+      .print-header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        border-bottom: 3px double #000000;
+        padding-bottom: 12px;
+        margin-bottom: 16px;
+      }
+      .print-logo {
+        width: 76px; height: 76px;
+        flex-shrink: 0;
+        background-color: #FFFFFF !important;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .print-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        font-size: 11px;
+      }
+      .print-table th, .print-table td {
+        border: 1px solid #000000;
+        padding: 6px 8px;
+        text-align: left;
+      }
+      .print-table th {
+        background-color: #EFEFEF !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-weight: 700;
+      }
+      .print-signatures {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 34px;
+        page-break-inside: avoid;
+      }
+      .print-sig-box { width: 44%; text-align: center; font-size: 12px; }
+      .print-sig-space { height: 64px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Hidden global file input for raw logo selection (absensi koramil_3.jpeg) -->
+  <input type="file" id="global-logo-file-input" accept="image/png,image/jpeg,image/webp" class="hidden" aria-hidden="true">
+
+  <!-- ========================================================================
+       LOGIN SCREEN (MULTI-ROLE RBAC)
+       ======================================================================== -->
+  <div id="login-screen" class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-lg surface-card rounded-2xl overflow-hidden shadow-md">
+      <!-- Top Brand Header -->
+      <div class="bg-[#1B4332] text-white px-6 py-6 flex flex-col items-center text-center relative">
+        <button type="button" class="theme-toggle-btn absolute top-3 right-3 w-10 h-10 rounded-lg flex items-center justify-center text-[#D2DFD7] hover:bg-white/10" aria-label="Ubah Tema">
+          <span class="theme-icon-slot"></span>
+        </button>
+        <button type="button" data-action="pick-raw-logo" class="brand-logo-slot logo-white-box w-20 h-20 p-1.5 rounded-2xl flex items-center justify-center overflow-hidden shadow-md hover:opacity-95" title="Klik untuk memilih file asli absensi koramil_3.jpeg"></button>
+        <h1 class="text-2xl font-extrabold tracking-wide mt-3">SITARA</h1>
+        <p class="text-xs font-semibold text-[#E4C067] mt-0.5">Sistem Absensi Saka Wira Kartika | Koramil / Kodim</p>
+        <button type="button" data-action="pick-raw-logo" class="mt-2 text-[11px] underline text-white/80 hover:text-white">Ganti Logo Asli (absensi koramil_3.jpeg)</button>
+      </div>
+
+      <!-- Login Tabs -->
+      <div class="p-5 sm:p-6 space-y-5">
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl surface-elevated" role="tablist">
+          <button type="button" class="login-tab-btn py-2.5 px-2 rounded-lg text-xs font-bold transition-all bg-[#1B4332] text-white" data-login-tab="anggota">Anggota (Gmail)</button>
+          <button type="button" class="login-tab-btn py-2.5 px-2 rounded-lg text-xs font-bold transition-all text-muted" data-login-tab="pembina">Pembina (Google)</button>
+          <button type="button" class="login-tab-btn py-2.5 px-2 rounded-lg text-xs font-bold transition-all text-muted" data-login-tab="petugas">Petugas / Pimpinan</button>
+        </div>
+
+        <div id="login-error-box" class="hidden rounded-lg p-3 text-xs font-semibold" style="background-color: var(--danger-bg); color: var(--danger-text);" role="alert"></div>
+
+        <!-- Form 1: Anggota (Gmail) -->
+        <form id="form-login-anggota" class="space-y-3.5">
+          <div>
+            <label for="login-anggota-gmail" class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Alamat Gmail Anggota</label>
+            <input type="email" id="login-anggota-gmail" class="form-input font-mono-num" placeholder="nama.anggota@gmail.com" required>
+            <p class="text-[11px] text-muted mt-1">Wajib menggunakan alamat @gmail.com. Tersimpan otomatis untuk sinkronisasi MongoDB.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="login-anggota-nama" class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Nama Lengkap</label>
+              <input type="text" id="login-anggota-nama" class="form-input" placeholder="Isi jika login pertama">
+            </div>
+            <div>
+              <label for="login-anggota-nta" class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">NTA</label>
+              <input type="text" id="login-anggota-nta" class="form-input font-mono-num" placeholder="13.07.01.xxx">
+            </div>
+          </div>
+          <div>
+            <label for="login-anggota-krida" class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Krida</label>
+            <select id="login-anggota-krida" class="form-input">
+              <option value="Navigasi Darat">Navigasi Darat</option>
+              <option value="Pioneering">Pioneering</option>
+              <option value="Mountaineering">Mountaineering</option>
+              <option value="Survival">Survival</option>
+              <option value="Penanggulangan Bencana">Penanggulangan Bencana</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary w-full">Masuk dengan Gmail Anggota</button>
+        </form>
+
+        <!-- Form 2: Pembina (Akun Google) -->
+        <form id="form-login-pembina" class="space-y-3.5 hidden">
+          <div>
+            <label for="login-pembina-gmail" class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Akun Google Pembina / Pamong Saka</label>
+            <input type="email" id="login-pembina-gmail" class="form-input font-mono-num" placeholder="pembina.swk@gmail.com" required>
+          </div>
+          <div>
+            <label for="login-pembina-nama" class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Nama Pembina (Opsional)</label>
+            <input type="text" id="login-pembina-nama" class="form-input" placeholder="Contoh: Serma Budi Santoso">
+          </div>
+          <button type="submit" class="btn btn-primary w-full">Masuk dengan Akun Google Pembina</button>
+        </form>
+
+        <!-- Form 3: Petugas / Pimpinan (Non-Gmail) -->
+        <form id="form-login-petugas" class="space-y-3.5 hidden">
+          <div class="rounded-lg p-3 text-xs surface-elevated text-muted">
+            Khusus akun non-Gmail: <strong>Pemantau</strong>, <strong>Krani</strong>, <strong>Jurang (Juru Uang)</strong>, <strong>Ketua Saka</strong>, dan <strong>Wakil Ketua Saka</strong>.
+          </div>
+          <div>
+            <label for="login-petugas-user" class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Username / ID Akun</label>
+            <input type="text" id="login-petugas-user" class="form-input font-mono-num" placeholder="Contoh: pemantau_swk" required>
+          </div>
+          <div>
+            <label for="login-petugas-pass" class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Kata Sandi</label>
+            <input type="password" id="login-petugas-pass" class="form-input font-mono-num" placeholder="Masukkan kata sandi" required>
+          </div>
+          <button type="submit" class="btn btn-primary w-full">Masuk Akun Petugas / Pimpinan</button>
+        </form>
+
+        <!-- Demo Accounts Quick Access -->
+        <div class="pt-3 border-t border-base flex flex-col sm:flex-row items-center justify-between gap-2">
+          <span class="text-xs text-muted">Ingin langsung menguji semua peran?</span>
+          <button type="button" id="btn-open-demo-info" class="btn btn-gold min-h-[38px] px-3 text-xs w-full sm:w-auto">
+            Akun Demo / Info Login
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       AUTHENTICATED APP SHELL
+       ======================================================================== -->
+  <div id="app-shell" class="hidden min-h-screen flex-col lg:flex-row">
+    <!-- Desktop Sidebar -->
+    <aside class="desktop-sidebar hidden lg:flex lg:flex-col lg:sticky lg:top-0 lg:h-screen shrink-0 z-30">
+      <div class="p-4 border-b border-white/10 flex items-center gap-3">
+        <button type="button" data-action="pick-raw-logo" class="brand-logo-slot logo-white-box w-12 h-12 p-1 shrink-0 flex items-center justify-center rounded-lg overflow-hidden shadow-sm" title="Klik untuk mengganti logo asli"></button>
+        <div class="min-w-0">
+          <div class="text-base font-extrabold tracking-wide text-white leading-tight">SITARA</div>
+          <div class="text-[11px] font-semibold text-[#E4C067] truncate">Saka Wira Kartika</div>
+        </div>
+      </div>
+
+      <!-- Active User Card -->
+      <div class="px-3 pt-3">
+        <div class="rounded-xl p-3 bg-white/10 border border-white/10">
+          <div id="sidebar-user-name" class="text-sm font-bold text-white truncate">-</div>
+          <div id="sidebar-user-role" class="text-[11px] font-semibold text-[#E4C067] mt-0.5">-</div>
+          <div id="sidebar-user-meta" class="text-[11px] text-[#D2DFD7] font-mono-num truncate mt-0.5">-</div>
+        </div>
+      </div>
+
+      <nav id="desktop-nav-list" class="flex-1 p-3 space-y-1 overflow-y-auto"></nav>
+
+      <div class="p-3 border-t border-white/10 space-y-1.5">
+        <button type="button" class="theme-toggle-btn nav-item-desktop">
+          <span class="theme-icon-slot shrink-0 flex items-center justify-center"></span>
+          <span class="theme-label-slot">Mode Gelap</span>
+        </button>
+        <button type="button" data-action="logout" class="nav-item-desktop text-red-200 hover:bg-red-500/20 hover:text-white">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          <span>Keluar / Ganti Akun</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Mobile Header -->
+    <header class="lg:hidden sticky top-0 z-30 bg-[#1B4332] text-white border-b border-[#265943]">
+      <div class="flex items-center justify-between px-3.5 h-16 gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" data-action="pick-raw-logo" class="brand-logo-slot logo-white-box w-10 h-10 p-1 shrink-0 flex items-center justify-center rounded-lg overflow-hidden" title="Ganti Logo Asli"></button>
+          <div class="min-w-0">
+            <div class="text-sm font-extrabold leading-tight">SITARA</div>
+            <div id="mobile-header-role" class="text-[11px] font-semibold text-[#E4C067] truncate">-</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" class="theme-toggle-btn w-10 h-10 rounded-lg flex items-center justify-center text-[#D2DFD7] hover:bg-white/10" aria-label="Ubah Tema">
+            <span class="theme-icon-slot"></span>
+          </button>
+          <button type="button" id="btn-open-mobile-drawer" class="w-10 h-10 rounded-lg flex items-center justify-center text-white hover:bg-white/10" aria-label="Buka Menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-scroll-area flex-1 min-w-0 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <!-- Read-Only Leadership Banner -->
+      <div id="readonly-banner" class="hidden mb-4 rounded-xl border-2 px-4 py-3 flex items-center gap-3" style="background-color: var(--accent-gold-bg); border-color: var(--accent-gold-bright);">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0" style="color: var(--accent-gold);"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+        <div class="text-xs sm:text-sm">
+          <strong style="color: var(--accent-gold);">Mode Pantau Pimpinan (Hanya Lihat / Read-Only)</strong>
+          <span class="block sm:inline sm:ml-1 text-muted">Anda dapat melihat seluruh data Absensi, QR Code, Notulen Krani, dan Kas Jurang serta mencetak laporan, namun tidak diizinkan mengubah data.</span>
+        </div>
+      </div>
+
+      <!-- Dynamic View -->
+      <div id="view-container"></div>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav id="mobile-bottom-nav" class="mobile-bottom-nav lg:hidden fixed bottom-0 left-0 right-0 z-30 flex items-stretch justify-around px-1"></nav>
+  </div>
+
+  <!-- Mobile Drawer Menu -->
+  <div id="mobile-drawer" class="fixed inset-0 z-50 hidden modal-backdrop">
+    <div class="w-72 max-w-[85vw] h-full bg-[#1B4332] text-white flex flex-col shadow-xl">
+      <div class="p-4 border-b border-white/10 flex items-center justify-between">
+        <div class="font-extrabold">Menu SITARA</div>
+        <button type="button" id="btn-close-mobile-drawer" class="w-10 h-10 rounded-lg flex items-center justify-center hover:bg-white/10" aria-label="Tutup Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div id="mobile-drawer-user" class="p-4 border-b border-white/10 text-xs space-y-0.5"></div>
+      <div id="mobile-drawer-nav" class="flex-1 p-3 space-y-1 overflow-y-auto"></div>
+      <div class="p-3 border-t border-white/10">
+        <button type="button" data-action="logout" class="nav-item-desktop text-red-200 hover:bg-red-500/20 hover:text-white">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          <span>Keluar / Ganti Akun</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- Modal Root -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true"></div>
+
+  <!-- Official Print Container -->
+  <div id="print-report-container"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================================================================
+         CONSTANTS & DEFAULT ACCOUNTS
+         ====================================================================== */
+      const STORAGE_KEY = 'sitara_swk_v3_full';
+      const LOCAL_LOGO_FILENAME = 'absensi koramil_3.jpeg';
+
+      const KRIDA_LIST = [
+        'Navigasi Darat',
+        'Pioneering',
+        'Mountaineering',
+        'Survival',
+        'Penanggulangan Bencana'
+      ];
+
+      const JENIS_ABSENSI = [
+        { id: 'rapat', label: 'Absensi Rapat', tag: 'RAPAT' },
+        { id: 'kegiatan', label: 'Absensi Kegiatan', tag: 'KEGIATAN' },
+        { id: 'workshop', label: 'Absensi Workshop', tag: 'WORKSHOP' }
+      ];
+
+      const NON_GMAIL_ACCOUNTS = {
+        pemantau_swk: { pass: 'sitara2026', role: 'pemantau', name: 'Petugas Pemantau SWK', label: 'Pemantau (Non-Gmail)' },
+        krani_swk: { pass: 'krani2026', role: 'krani', name: 'Siti Nurhaliza (Krani)', label: 'Krani / Sekretaris' },
+        jurang_swk: { pass: 'jurang2026', role: 'jurang', name: 'Aulia Putri (Juru Uang)', label: 'Jurang / Juru Uang' },
+        ketua_saka: { pass: 'ketua2026', role: 'ketua', name: 'Raka Pratama (Ketua Saka)', label: 'Ketua Saka (Read-Only)' },
+        wakil_ketua: { pass: 'wakil2026', role: 'wakil_ketua', name: 'Dimas Arya (Wakil Ketua Saka)', label: 'Wakil Ketua Saka (Read-Only)' }
+      };
+
+      const FALLBACK_LOGO_SVG = `
+        <svg viewBox="0 0 160 160" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lambang Resmi Saka Wira Kartika">
+          <defs>
+            <linearGradient id="swkGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#FDE068"/>
+              <stop offset="50%" stop-color="#F4C430"/>
+              <stop offset="100%" stop-color="#B68B2D"/>
+            </linearGradient>
+            <clipPath id="swkPentagonClip"><polygon points="80,10 146,58 121,134 39,134 14,58"/></clipPath>
+          </defs>
+          <rect x="0" y="0" width="160" height="160" fill="#FFFFFF"/>
+          <g clip-path="url(#swkPentagonClip)">
+            <rect x="10" y="8" width="140" height="66" fill="#D61F26"/>
+            <rect x="10" y="74" width="140" height="64" fill="#FFFFFF"/>
+          </g>
+          <polygon points="80,10 146,58 121,134 39,134 14,58" fill="none" stroke="#111111" stroke-width="5" stroke-linejoin="round"/>
+          <polygon points="80,14.5 141.5,59.2 118,130.5 42,130.5 18.5,59.2" fill="none" stroke="#F4C430" stroke-width="1.6" stroke-linejoin="round"/>
+          <polygon points="80,22 83.8,33 95.4,33 86,39.8 89.6,50.8 80,44 70.4,50.8 74,39.8 64.6,33 76.2,33" fill="#F4C430" stroke="#111111" stroke-width="0.9"/>
+          <path d="M80,52 C69,52 55,48 44,42 C48,52 58,59 72,62 L80,66 L88,62 C102,59 112,52 116,42 C105,48 91,52 80,52 Z" fill="url(#swkGoldGrad)" stroke="#6B4F10" stroke-width="0.9"/>
+          <path d="M46,118 C32,104 28,82 34,62" fill="none" stroke="#D4A017" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M114,118 C128,104 132,82 126,62" fill="none" stroke="#1E7E34" stroke-width="2.4" stroke-linecap="round"/>
+          <g fill="url(#swkGoldGrad)" stroke="#6B4F10" stroke-width="0.9">
+            <path d="M71,105 C62,96 59,80 67,71 C66,82 68,94 74,104 Z"/>
+            <circle cx="65" cy="108" r="6.2"/>
+            <path d="M89,105 C98,96 101,80 93,71 C94,82 92,94 86,104 Z"/>
+            <circle cx="95" cy="108" r="6.2"/>
+          </g>
+          <path d="M22,122 Q80,137 138,122 L134,139 Q80,153 26,139 Z" fill="#D61F26" stroke="#111111" stroke-width="1.6"/>
+          <text x="80" y="137" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans, Arial, sans-serif" font-weight="800" font-size="9.5" letter-spacing="0.7">SAKA WIRA KARTIKA</text>
+        </svg>
+      `;
+
+      const ICON_SUN = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>`;
+      const ICON_MOON = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>`;
+
+      /* ======================================================================
+         UTILITIES
+         ====================================================================== */
+      function getTodayISO() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function getCurrentWIB(withSec = false) {
+        const d = new Date();
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        const ss = String(d.getSeconds()).padStart(2, '0');
+        return withSec ? `${hh}:${mm}:${ss} WIB` : `${hh}:${mm} WIB`;
+      }
+
+      function formatDateID(iso) {
+        if (!iso) return '-';
+        const p = iso.split('-');
+        if (p.length !== 3) return iso;
+        const m = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+        return `${parseInt(p[2], 10)} ${m[parseInt(p[1], 10) - 1] || p[1]} ${p[0]}`;
+      }
+
+      function formatRupiah(n) {
+        return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+      }
+
+      function escapeHTML(str) {
+        if (str === null || str === undefined) return '';
+        return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function generateId(prefix) {
+        return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      }
+
+      /* ======================================================================
+         INITIAL SEED DATA & STORE
+         ====================================================================== */
+      function createSeedData() {
+        const today = getTodayISO();
+        const members = [
+          { id: 'm_1', nama: 'Raka Pratama Putra', nta: '13.07.01.001', gmail: 'raka.pratama@gmail.com', krida: 'Navigasi Darat', jabatan: 'Ketua Dewan Saka', pangkalan: 'SMAN 1 Semarang', hp: '081234567801' },
+          { id: 'm_2', nama: 'Siti Nurhaliza Rahma', nta: '13.07.01.002', gmail: 'siti.nurhaliza@gmail.com', krida: 'Pioneering', jabatan: 'Krani / Sekretaris', pangkalan: 'MAN 1 Semarang', hp: '081234567802' },
+          { id: 'm_3', nama: 'Dimas Arya Wijaya', nta: '13.07.01.003', gmail: 'dimas.arya@gmail.com', krida: 'Mountaineering', jabatan: 'Wakil Ketua Saka', pangkalan: 'SMKN 4 Semarang', hp: '081234567803' },
+          { id: 'm_4', nama: 'Aulia Putri Kusuma', nta: '13.07.01.004', gmail: 'aulia.putri@gmail.com', krida: 'Survival', jabatan: 'Jurang / Juru Uang', pangkalan: 'SMAN 3 Semarang', hp: '081234567804' },
+          { id: 'm_5', nama: 'Bagas Setiawan', nta: '13.07.01.005', gmail: 'bagas.setiawan@gmail.com', krida: 'Penanggulangan Bencana', jabatan: 'Anggota', pangkalan: 'SMAN 5 Semarang', hp: '081234567805' },
+          { id: 'm_6', nama: 'Nadia Kartika Sari', nta: '13.07.01.006', gmail: 'nadia.kartika@gmail.com', krida: 'Navigasi Darat', jabatan: 'Anggota', pangkalan: 'SMAN 1 Semarang', hp: '081234567806' }
+        ];
+
+        const sessions = [
+          {
+            id: 'sesi_1',
+            jenis: 'kegiatan',
+            date: today,
+            namaAcara: 'Latihan Rutin Krida Mingguan',
+            kridaFokus: 'Semua Krida',
+            records: {
+              m_1: { status: 'Hadir', time: '07:12:05 WIB', method: 'Kamera Timestamp', note: '', photo: null },
+              m_2: { status: 'Hadir', time: '07:15:22 WIB', method: 'Kamera Timestamp', note: '', photo: null },
+              m_3: { status: 'Izin', time: '07:05:00 WIB', method: 'Input Pemantau', note: 'Lomba sekolah', photo: null },
+              m_4: { status: 'Hadir', time: '07:18:10 WIB', method: 'Via QR Cadangan', note: 'QR: SWK-KGT-2026', photo: null },
+              m_5: { status: 'Sakit', time: '07:00:00 WIB', method: 'Pengajuan Anggota', note: 'Demam', photo: null }
+            }
+          },
+          {
+            id: 'sesi_2',
+            jenis: 'rapat',
+            date: today,
+            namaAcara: 'Rapat Koordinasi Program Kerja Triwulan',
+            kridaFokus: 'Semua Krida',
+            records: {
+              m_1: { status: 'Hadir', time: '08:05:00 WIB', method: 'Kamera Timestamp', note: '', photo: null },
+              m_2: { status: 'Hadir', time: '08:06:12 WIB', method: 'Kamera Timestamp', note: '', photo: null }
+            }
+          }
+        ];
+
+        const qrCodes = [
+          {
+            id: 'qr_1',
+            token: 'SWK-KGT-2026',
+            jenis: 'kegiatan',
+            namaAcara: 'Latihan Rutin Krida Mingguan',
+            createdBy: 'Petugas Pemantau SWK',
+            createdAt: new Date().toISOString(),
+            expiresAt: new Date(Date.now() + 180 * 60000).toISOString(),
+            active: true
+          }
+        ];
+
+        const minutes = [
+          {
+            id: 'not_1',
+            nomor: '001/NOT-SWK/XII/2026',
+            kategori: 'Rapat',
+            judul: 'Rapat Koordinasi Program Kerja Triwulan',
+            tanggal: today,
+            waktu: '08:00 - 10:00 WIB',
+            tempat: 'Aula Makoramil 01',
+            pimpinan: 'Raka Pratama Putra',
+            jumlahHadir: '2 Anggota',
+            agenda: '1. Evaluasi latihan Krida\n2. Persiapan Perkemahan Bakti',
+            pembahasan: 'Seluruh pimpinan Krida menyampaikan kesiapan materi Navigasi Darat, Pioneering, dan Survival.',
+            keputusan: 'Latihan gabungan dijadwalkan hari Minggu depan pukul 07.00 WIB di Lapangan Koramil.',
+            kraniNama: 'Siti Nurhaliza Rahma',
+            ketuaNama: 'Raka Pratama Putra',
+            pamongNama: 'Serma Budi Santoso'
+          }
+        ];
+
+        const dues = {
+          nominal: 5000,
+          records: {
+            [`${today}|m_1`]: { paid: true, amount: 5000, paidAt: '07:25 WIB', note: 'Tunai', sessionId: 'sesi_1' },
+            [`${today}|m_2`]: { paid: true, amount: 5000, paidAt: '07:28 WIB', note: 'Tunai', sessionId: 'sesi_1' },
+            [`${today}|m_4`]: { paid: true, amount: 5000, paidAt: '07:30 WIB', note: 'Tunai', sessionId: 'sesi_1' }
+          }
+        };
+
+        const usersGmail = members.map(m => ({
+          gmail: m.gmail,
+          nama: m.nama,
+          nta: m.nta,
+          krida: m.krida,
+          role: 'anggota',
+          lastLoginAt: new Date().toISOString()
+        }));
+        usersGmail.push({
+          gmail: 'pembina.swk@gmail.com',
+          nama: 'Serma Budi Santoso',
+          nta: 'NRP. 2104012345',
+          krida: 'Pembina / Pamong Saka',
+          role: 'pembina',
+          lastLoginAt: new Date().toISOString()
+        });
+
+        return {
+          theme: 'light',
+          customLogoDataUrl: null,
+          settings: {
+            koramil: 'Koramil 01 / Pangkalan Saka Wira Kartika',
+            kodim: 'Kodim 0733 / Kwarcab Kota Semarang',
+            pamongNama: 'Serma Budi Santoso',
+            pamongNrp: '21040123450882',
+            ketuaNama: 'Raka Pratama Putra',
+            ketuaNta: '13.07.01.001',
+            jurangNama: 'Aulia Putri Kusuma',
+            kraniNama: 'Siti Nurhaliza Rahma'
+          },
+          members,
+          sessions,
+          qrCodes,
+          minutes,
+          dues,
+          usersGmail
+        };
+      }
+
+      function loadStore() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createSeedData();
+          const parsed = JSON.parse(raw);
+          const seed = createSeedData();
+          return {
+            ...seed,
+            ...parsed,
+            settings: { ...seed.settings, ...(parsed.settings || {}) },
+            dues: { ...seed.dues, ...(parsed.dues || {}), records: { ...(parsed.dues ? parsed.dues.records : {}) } }
+          };
+        } catch (e) {
+          return createSeedData();
+        }
+      }
+
+      let store = loadStore();
+
+      function saveStore() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+        } catch (e) {
+          showToast('Penyimpanan lokal penuh. Hapus sebagian foto lama atau ekspor JSON.', 'error');
+        }
+      }
+
+      /* ======================================================================
+         AUTH & RBAC STATE
+         ====================================================================== */
+      const auth = {
+        user: null // { role, name, label, email, username, memberId, nta, krida }
+      };
+
+      const ui = {
+        currentView: 'absensi',
+        activeJenis: 'kegiatan', // 'rapat' | 'kegiatan' | 'workshop'
+        activeDate: getTodayISO(),
+        activeAcara: 'Latihan Rutin Krida Mingguan',
+        rekapJenisFilter: 'Semua',
+        rekapMonth: getTodayISO().slice(0, 7),
+        rekapKrida: 'Semua',
+        duesDate: getTodayISO(),
+        localLogoStatus: 'checking',
+        cameraStream: null,
+        cameraFacing: 'user',
+        gpsText: ''
+      };
+
+      function isReadOnlyRole() {
+        return auth.user && (auth.user.role === 'ketua' || auth.user.role === 'wakil_ketua');
+      }
+
+      function canEditAttendance() {
+        return auth.user && ['pemantau', 'pembina', 'krani'].includes(auth.user.role);
+      }
+
+      function canCreateQR() {
+        return auth.user && auth.user.role === 'pemantau';
+      }
+
+      function canEditNotulen() {
+        return auth.user && auth.user.role === 'krani';
+      }
+
+      function canEditKas() {
+        return auth.user && auth.user.role === 'jurang';
+      }
+
+      function canManageMembers() {
+        return auth.user && auth.user.role === 'pemantau';
+      }
+
+      function getMenuItemsForRole() {
+        const r = auth.user ? auth.user.role : '';
+        const items = [];
+        items.push({ id: 'absensi', label: 'Absensi', icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>` });
+        if (['pemantau', 'ketua', 'wakil_ketua', 'pembina'].includes(r)) {
+          items.push({ id: 'qrcode', label: 'QR Code Cadangan', icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>` });
+        }
+        items.push({ id: 'rekap', label: 'Rekap & Laporan', icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>` });
+        if (['krani', 'ketua', 'wakil_ketua', 'pembina', 'pemantau'].includes(r)) {
+          items.push({ id: 'notulen', label: 'Notulen Acara', icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>` });
+        }
+        if (['jurang', 'ketua', 'wakil_ketua', 'pembina', 'pemantau'].includes(r)) {
+          items.push({ id: 'kas', label: 'Kas Mingguan', icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>` });
+        }
+        if (['pemantau', 'ketua', 'wakil_ketua', 'pembina'].includes(r)) {
+          items.push({ id: 'anggota', label: 'Data Anggota', icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path></svg>` });
+        }
+        items.push({ id: 'pengaturan', label: 'Pengaturan', icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>` });
+        return items;
+      }
+
+      /* ======================================================================
+         3-TIER RAW LOGO SYSTEM
+         ====================================================================== */
+      function probeLocalLogoFile() {
+        if (store.customLogoDataUrl) {
+          ui.localLogoStatus = 'loaded';
+          renderLogos();
+          return;
+        }
+        const img = new Image();
+        img.onload = () => { ui.localLogoStatus = 'loaded'; renderLogos(); };
+        img.onerror = () => { ui.localLogoStatus = 'fallback'; renderLogos(); };
+        img.src = LOCAL_LOGO_FILENAME;
+      }
+
+      function getLogoMarkup() {
+        if (store.customLogoDataUrl) {
+          return `<img src="${store.customLogoDataUrl}" alt="Logo Saka Wira Kartika" style="width:100%;height:100%;object-fit:contain;display:block;">`;
+        }
+        if (ui.localLogoStatus === 'loaded') {
+          return `<img src="${LOCAL_LOGO_FILENAME}" alt="Logo Saka Wira Kartika" style="width:100%;height:100%;object-fit:contain;display:block;">`;
+        }
+        return FALLBACK_LOGO_SVG;
+      }
+
+      function renderLogos() {
+        const html = getLogoMarkup();
+        document.querySelectorAll('.brand-logo-slot').forEach(el => { el.innerHTML = html; });
+        const preview = document.getElementById('settings-logo-preview');
+        if (preview) preview.innerHTML = html;
+      }
+
+      function triggerRawLogoPicker() {
+        const input = document.getElementById('global-logo-file-input');
+        if (!input) return;
+        input.value = '';
+        input.click();
+      }
+
+      function handleRawLogoFileSelected(file) {
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          showToast('Pilih file gambar JPG/PNG/WEBP yang valid.', 'error');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          store.customLogoDataUrl = reader.result;
+          saveStore();
+          renderLogos();
+          if (auth.user && ui.currentView === 'pengaturan') renderCurrentView();
+          showToast('Logo asli berhasil dipasang tanpa perubahan.');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      /* ======================================================================
+         CAMERA STOP HELPER
+         ====================================================================== */
+      function stopCamera() {
+        if (ui.cameraStream) {
+          ui.cameraStream.getTracks().forEach(t => t.stop());
+          ui.cameraStream = null;
+        }
+      }
+
+      /* ======================================================================
+         SESSION HELPERS
+         ====================================================================== */
+      function getOrCreateSession(jenis, date, namaAcara) {
+        let s = store.sessions.find(x => x.jenis === jenis && x.date === date && x.namaAcara.toLowerCase() === namaAcara.toLowerCase());
+        if (!s) {
+          s = {
+            id: generateId('sesi'),
+            jenis,
+            date,
+            namaAcara: namaAcara.trim() || 'Sesi Absensi',
+            kridaFokus: 'Semua Krida',
+            records: {}
+          };
+          store.sessions.unshift(s);
+        }
+        return s;
+      }
+
+      function getCurrentSession() {
+        return store.sessions.find(x => x.jenis === ui.activeJenis && x.date === ui.activeDate && x.namaAcara.toLowerCase() === ui.activeAcara.toLowerCase()) || null;
+      }
+
+      function computeStats(session) {
+        const total = store.members.length;
+        let hadir = 0, izin = 0, sakit = 0, alfa = 0, belum = 0;
+        const recs = session ? session.records : {};
+        store.members.forEach(m => {
+          const r = recs[m.id];
+          if (!r || !r.status) belum++;
+          else if (r.status === 'Hadir') hadir++;
+          else if (r.status === 'Izin') izin++;
+          else if (r.status === 'Sakit') sakit++;
+          else if (r.status === 'Alfa') alfa++;
+          else belum++;
+        });
+        const pct = total > 0 ? Math.round((hadir / total) * 100) : 0;
+        return { total, hadir, izin, sakit, alfa, belum, pct };
+      }
+
+      /* ======================================================================
+         VIEW 7: PENGATURAN, IDENTITAS SATUAN, UNDUH & CADANGAN JSON
+         ====================================================================== */
+      function buildExportCollections() {
+        const attendance_records = [];
+        store.sessions.forEach(s => {
+          Object.entries(s.records || {}).forEach(([memberId, rec]) => {
+            const m = store.members.find(x => x.id === memberId);
+            attendance_records.push({
+              sessionId: s.id,
+              jenis: s.jenis,
+              date: s.date,
+              namaAcara: s.namaAcara,
+              memberId,
+              nama: m ? m.nama : '',
+              nta: m ? m.nta : '',
+              gmail: m ? m.gmail : '',
+              krida: m ? m.krida : '',
+              status: rec.status,
+              time: rec.time,
+              method: rec.method,
+              note: rec.note || ''
+            });
+          });
+        });
+
+        const rekap_kas = Object.entries(store.dues.records || {}).map(([key, val]) => {
+          const [date, memberId] = key.split('|');
+          const m = store.members.find(x => x.id === memberId);
+          return {
+            key,
+            date,
+            memberId,
+            nama: m ? m.nama : '',
+            nta: m ? m.nta : '',
+            paid: Boolean(val && val.paid),
+            amount: Number((val && val.amount) || 0),
+            paidAt: (val && val.paidAt) || '-',
+            note: (val && val.note) || ''
+          };
+        });
+
+        return {
+          exportedAt: new Date().toISOString(),
+          users_gmail: store.usersGmail,
+          anggota: store.members,
+          absensi: attendance_records,
+          rekap_kas,
+          notulen: store.minutes
+        };
+      }
+
+      function renderPengaturanView(container) {
+        const readOnly = isReadOnlyRole();
+        container.innerHTML = `
+          <div class="space-y-6">
+            <div>
+              <h1 class="text-2xl font-extrabold tracking-tight">Pengaturan</h1>
+              <p class="text-sm text-muted mt-0.5">Kelola logo asli, identitas satuan, unduh aplikasi offline, serta cadangan &amp; ekspor data JSON.</p>
+            </div>
+
+            <!-- 1. Logo 3 Lapis -->
+            <section class="surface-card rounded-xl p-5">
+              <h2 class="text-base font-bold mb-1">Logo Saka Wira Kartika (Tanpa Modifikasi Piksel)</h2>
+              <p class="text-xs text-muted mb-4">Unggah file asli <strong>absensi koramil_3.jpeg</strong>. Ditampilkan 100% mentah di atas wadah putih murni (#FFFFFF).</p>
+              <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <div id="settings-logo-preview" class="logo-white-box w-24 h-24 rounded-xl p-1.5 flex items-center justify-center shrink-0 overflow-hidden">${getLogoMarkup()}</div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" id="btn-set-logo" class="btn btn-primary text-xs" ${readOnly ? 'disabled' : ''}>Pilih File Logo Asli</button>
+                  <button type="button" id="btn-reset-logo" class="btn btn-secondary text-xs" ${readOnly || !store.customLogoDataUrl ? 'disabled' : ''}>Reset ke Lambang Bawaan</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- 2. Identitas Satuan -->
+            <section class="surface-card rounded-xl p-5">
+              <h2 class="text-base font-bold mb-1">Identitas Satuan &amp; Pejabat Penanda Tangan</h2>
+              <p class="text-xs text-muted mb-4">Data ini digunakan pada kop dan blok tanda tangan laporan resmi yang dicetak.</p>
+              <form id="settings-identity-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-bold uppercase text-muted mb-1">Nama Koramil / Pangkalan</label>
+                  <input type="text" id="set-koramil" class="form-input" value="${escapeHTML(store.settings.koramil)}" ${readOnly ? 'disabled' : ''} required>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-muted mb-1">Nama Kodim / Kwarcab</label>
+                  <input type="text" id="set-kodim" class="form-input" value="${escapeHTML(store.settings.kodim)}" ${readOnly ? 'disabled' : ''} required>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-muted mb-1">Nama Pamong Saka</label>
+                  <input type="text" id="set-pamong-nama" class="form-input" value="${escapeHTML(store.settings.pamongNama)}" ${readOnly ? 'disabled' : ''}>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-muted mb-1">NRP / NIP Pamong Saka</label>
+                  <input type="text" id="set-pamong-nrp" class="form-input font-mono-num" value="${escapeHTML(store.settings.pamongNrp)}" ${readOnly ? 'disabled' : ''}>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-muted mb-1">Nama Ketua Dewan Saka</label>
+                  <input type="text" id="set-ketua-nama" class="form-input" value="${escapeHTML(store.settings.ketuaNama)}" ${readOnly ? 'disabled' : ''}>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold uppercase text-muted mb-1">NTA Ketua Dewan Saka</label>
+                  <input type="text" id="set-ketua-nta" class="form-input font-mono-num" value="${escapeHTML(store.settings.ketuaNta)}" ${readOnly ? 'disabled' : ''}>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-xs font-bold uppercase text-muted mb-1">Nominal Kas Mingguan Default (Rp)</label>
+                  <input type="number" id="set-kas-nominal" class="form-input font-mono-num sm:w-64" value="${Number(store.dues.nominal || 5000)}" step="1000" min="0" ${readOnly ? 'disabled' : ''}>
+                </div>
+                ${!readOnly ? `
+                  <div class="sm:col-span-2 flex justify-end pt-1">
+                    <button type="submit" class="btn btn-primary text-xs">Simpan Identitas Satuan</button>
+                  </div>
+                ` : ''}
+              </form>
+            </section>
+
+            <!-- 3. Unduh Aplikasi Offline -->
+            <section class="surface-card rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 class="text-base font-bold mb-1">Unduh Aplikasi Offline (.html)</h2>
+                <p class="text-xs text-muted">Simpan file aplikasi SITARA ini ke perangkat Anda agar dapat dibuka langsung di Desktop maupun layar HP.</p>
+              </div>
+              <button type="button" id="btn-download-html" class="btn btn-primary text-xs shrink-0">Unduh Aplikasi (.html)</button>
+            </section>
+
+            <!-- 4. Cadangan & Ekspor Data JSON -->
+            <section class="surface-card rounded-xl p-5 space-y-4">
+              <div>
+                <h2 class="text-base font-bold mb-1">Cadangan &amp; Ekspor Data JSON</h2>
+                <p class="text-xs text-muted">Ekspor seluruh data atau per koleksi (users_gmail, absensi, rekap_kas, anggota, notulen) untuk cadangan maupun impor database.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="btn-export-full-json" class="btn btn-gold text-xs">Ekspor Semua Data (.json)</button>
+                <button type="button" data-export-col="users_gmail" class="btn btn-secondary text-xs">users_gmail.json</button>
+                <button type="button" data-export-col="absensi" class="btn btn-secondary text-xs">absensi.json</button>
+                <button type="button" data-export-col="rekap_kas" class="btn btn-secondary text-xs">rekap_kas.json</button>
+                <button type="button" data-export-col="anggota" class="btn btn-secondary text-xs">anggota.json</button>
+                <button type="button" data-export-col="notulen" class="btn btn-secondary text-xs">notulen.json</button>
+              </div>
+              ${!readOnly ? `
+                <div class="pt-3 border-t border-base flex flex-wrap items-center justify-between gap-3">
+                  <label class="btn btn-secondary text-xs cursor-pointer">
+                    Impor Cadangan JSON
+                    <input type="file" id="input-import-json" accept="application/json" class="hidden">
+                  </label>
+                  <button type="button" id="btn-open-reset-modal" class="btn btn-danger text-xs">Reset Semua Data</button>
+                </div>
+              ` : ''}
+            </section>
+          </div>
+        `;
+
+        if (!readOnly) {
+          document.getElementById('btn-set-logo').addEventListener('click', triggerRawLogoPicker);
+          document.getElementById('btn-reset-logo').addEventListener('click', () => {
+            store.customLogoDataUrl = null;
+            saveStore();
+            probeLocalLogoFile();
+            renderCurrentView();
+          });
+
+          document.getElementById('settings-identity-form').addEventListener('submit', e => {
+            e.preventDefault();
+            store.settings.koramil = document.getElementById('set-koramil').value.trim();
+            store.settings.kodim = document.getElementById('set-kodim').value.trim();
+            store.settings.pamongNama = document.getElementById('set-pamong-nama').value.trim();
+            store.settings.pamongNrp = document.getElementById('set-pamong-nrp').value.trim();
+            store.settings.ketuaNama = document.getElementById('set-ketua-nama').value.trim();
+            store.settings.ketuaNta = document.getElementById('set-ketua-nta').value.trim();
+            store.dues.nominal = Math.max(0, parseInt(document.getElementById('set-kas-nominal').value, 10) || 0);
+            saveStore();
+            showToast('Identitas satuan berhasil disimpan.');
+          });
+
+          document.getElementById('input-import-json').addEventListener('change', e => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+              try {
+                const parsed = JSON.parse(reader.result);
+                if (parsed.fullStore && parsed.fullStore.members) {
+                  store = { ...createSeedData(), ...parsed.fullStore };
+                } else if (parsed.members) {
+                  store = { ...createSeedData(), ...parsed };
+                } else {
+                  showToast('Format JSON cadangan tidak dikenali.', 'error');
+                  return;
+                }
+                saveStore();
+                renderLogos();
+                renderCurrentView();
+                showToast('Data cadangan JSON berhasil dipulihkan.');
+              } catch (err) {
+                showToast('Gagal membaca file JSON.', 'error');
+              }
+            };
+            reader.readAsText(file);
+          });
+
+          document.getElementById('btn-open-reset-modal').addEventListener('click', () => {
+            openModal({
+              title: 'Konfirmasi Reset Semua Data',
+              bodyHTML: `
+                <form id="reset-confirm-form" class="space-y-3">
+                  <p class="text-xs text-muted">Tindakan ini akan mengembalikan seluruh data absensi, kas, anggota, dan notulen ke data awal. Ketik <strong>HAPUS</strong> untuk melanjutkan.</p>
+                  <input type="text" id="reset-confirm-input" class="form-input font-mono-num uppercase" placeholder="Ketik HAPUS" required>
+                </form>
+              `,
+              footerHTML: `
+                <button type="button" id="reset-cancel-btn" class="btn btn-secondary">Batal</button>
+                <button type="submit" form="reset-confirm-form" class="btn btn-danger">Reset Sekarang</button>
+              `,
+              onMount: () => {
+                document.getElementById('reset-cancel-btn').addEventListener('click', closeModal);
+                document.getElementById('reset-confirm-form').addEventListener('submit', e => {
+                  e.preventDefault();
+                  if (document.getElementById('reset-confirm-input').value.trim().toUpperCase() !== 'HAPUS') {
+                    showToast('Ketik kata HAPUS dengan benar untuk konfirmasi.', 'error');
+                    return;
+                  }
+                  store = createSeedData();
+                  saveStore();
+                  closeModal();
+                  renderLogos();
+                  renderCurrentView();
+                  showToast('Seluruh data berhasil direset ke data awal.');
+                });
+              }
+            });
+          });
+        }
+
+        document.getElementById('btn-download-html').addEventListener('click', () => {
+          const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          downloadFile(htmlContent, 'SITARA-SakaWiraKartika.html', 'text/html;charset=utf-8;');
+          showToast('File aplikasi SITARA (.html) berhasil diunduh.');
+        });
+
+        document.getElementById('btn-export-full-json').addEventListener('click', () => {
+          const cols = buildExportCollections();
+          const payload = { ...cols, fullStore: store };
+          downloadFile(JSON.stringify(payload, null, 2), `SITARA_Backup_${getTodayISO()}.json`, 'application/json');
+          showToast('Cadangan JSON lengkap berhasil diunduh.');
+        });
+
+        document.querySelectorAll('[data-export-col]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const col = btn.getAttribute('data-export-col');
+            const cols = buildExportCollections();
+            downloadFile(JSON.stringify(cols[col] || [], null, 2), `${col}.json`, 'application/json');
+            showToast(`File ${col}.json berhasil diunduh.`);
+          });
+        });
+      }
+
+      function renderCurrentView() {
+        const c = document.getElementById('view-container');
+        if (!c) return;
+        if (ui.currentView === 'absensi') renderAbsensiView(c);
+        else if (ui.currentView === 'qrcode') renderQRCodeView(c);
+        else if (ui.currentView === 'rekap') renderRekapView(c);
+        else if (ui.currentView === 'notulen') renderNotulenView(c);
+        else if (ui.currentView === 'kas') renderKasView(c);
+        else if (ui.currentView === 'anggota') renderAnggotaView(c);
+        else if (ui.currentView === 'pengaturan') renderPengaturanView(c);
+      }
+
+      /* ======================================================================
+         VIEW 1: ABSENSI (RAPAT / KEGIATAN / WORKSHOP + KAMERA TANPA MIRROR)
+         ====================================================================== */
+      function renderAbsensiView(container) {
+        const session = getCurrentSession();
+        const stats = computeStats(session);
+        const recs = session ? session.records : {};
+        const isAnggota = auth.user.role === 'anggota';
+        const jenisObj = JENIS_ABSENSI.find(j => j.id === ui.activeJenis) || JENIS_ABSENSI[1];
+
+        container.innerHTML = `
+          <div class="space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-2xl font-extrabold tracking-tight">${escapeHTML(jenisObj.label)}</h1>
+                <p class="text-sm text-muted mt-0.5">Pilih jenis absensi (Rapat, Kegiatan, Workshop) dengan sistem foto timestamp tanpa mirror.</p>
+              </div>
+              ${canEditAttendance() ? `
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" id="btn-mark-all-hadir" class="btn btn-primary text-xs">Tandai Semua Hadir</button>
+                  <button type="button" id="btn-reset-session" class="btn btn-secondary text-xs">Reset Sesi</button>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- Menu Pilihan Jenis Absensi: Rapat / Kegiatan / Workshop -->
+            <div class="flex items-center gap-2 overflow-x-auto pb-1">
+              ${JENIS_ABSENSI.map(j => `
+                <button type="button" class="filter-pill ${ui.activeJenis === j.id ? 'is-active' : ''}" data-jenis-tab="${j.id}">
+                  ${escapeHTML(j.label)}
+                </button>
+              `).join('')}
+            </div>
+
+            <!-- Session Info Bar -->
+            <section class="surface-card rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Tanggal</label>
+                <input type="date" id="abs-date" class="form-input font-mono-num" value="${escapeHTML(ui.activeDate)}" ${isReadOnlyRole() ? 'disabled' : ''}>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-muted mb-1">Nama Acara (${jenisObj.tag})</label>
+                <input type="text" id="abs-acara" class="form-input" value="${escapeHTML(ui.activeAcara)}" placeholder="Masukkan nama rapat / kegiatan / workshop" ${isReadOnlyRole() ? 'disabled' : ''}>
+              </div>
+            </section>
+
+            ${isAnggota ? renderAnggotaCheckinPanel(jenisObj, session) : ''}
+
+            <!-- Live Stats -->
+            <section class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              <div class="surface-card rounded-xl p-3" style="border-left: 4px solid var(--status-hadir-text);">
+                <div class="text-xs font-semibold" style="color: var(--status-hadir-text);">Hadir</div>
+                <div class="text-xl font-extrabold font-mono-num">${stats.hadir}</div>
+              </div>
+              <div class="surface-card rounded-xl p-3" style="border-left: 4px solid var(--status-izin-text);">
+                <div class="text-xs font-semibold" style="color: var(--status-izin-text);">Izin</div>
+                <div class="text-xl font-extrabold font-mono-num">${stats.izin}</div>
+              </div>
+              <div class="surface-card rounded-xl p-3" style="border-left: 4px solid var(--status-sakit-text);">
+                <div class="text-xs font-semibold" style="color: var(--status-sakit-text);">Sakit</div>
+                <div class="text-xl font-extrabold font-mono-num">${stats.sakit}</div>
+              </div>
+              <div class="surface-card rounded-xl p-3" style="border-left: 4px solid var(--status-alfa-text);">
+                <div class="text-xs font-semibold" style="color: var(--status-alfa-text);">Alfa</div>
+                <div class="text-xl font-extrabold font-mono-num">${stats.alfa}</div>
+              </div>
+              <div class="surface-card rounded-xl p-3 col-span-2 sm:col-span-1" style="border-left: 4px solid var(--accent-gold-bright);">
+                <div class="text-xs font-semibold" style="color: var(--accent-gold);">Persentase</div>
+                <div class="text-xl font-extrabold font-mono-num">${stats.pct}%</div>
+              </div>
+            </section>
+
+            <!-- Daftar Status Anggota -->
+            <section class="space-y-2.5">
+              <h2 class="text-sm font-bold uppercase tracking-wider text-muted">Daftar Kehadiran Sesi Ini</h2>
+              ${store.members.map(m => {
+                const rec = recs[m.id] || {};
+                const st = rec.status || '';
+                return `
+                  <div class="surface-card rounded-xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                    <div class="flex items-start gap-3 min-w-0">
+                      ${rec.photo ? `
+                        <button type="button" class="shrink-0 w-14 h-14 rounded-lg overflow-hidden border border-base" data-view-photo="${escapeHTML(m.id)}" title="Lihat Foto Timestamp">
+                          <img src="${rec.photo}" alt="Foto ${escapeHTML(m.nama)}" class="w-full h-full object-cover">
+                        </button>
+                      ` : `
+                        <div class="shrink-0 w-14 h-14 rounded-lg surface-elevated flex items-center justify-center text-xs font-bold text-muted">
+                          ${st ? escapeHTML(st.slice(0,1)) : '-'}
+                        </div>
+                      `}
+                      <div class="min-w-0">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="font-bold text-sm sm:text-base">${escapeHTML(m.nama)}</span>
+                          <span class="badge-status badge-neutral font-mono-num">${escapeHTML(m.nta)}</span>
+                          ${rec.method ? `<span class="badge-status badge-gold">${escapeHTML(rec.method)}</span>` : ''}
+                        </div>
+                        <div class="text-xs text-muted mt-0.5">
+                          ${escapeHTML(m.krida)} | ${escapeHTML(m.gmail || '-')} | <span class="font-mono-num">${escapeHTML(rec.time || 'Belum absen')}</span>
+                        </div>
+                        ${rec.note ? `<div class="text-xs mt-1 text-muted">Ket: <strong>${escapeHTML(rec.note)}</strong></div>` : ''}
+                      </div>
+                    </div>
+
+                    ${canEditAttendance() ? `
+                      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                        <div class="grid grid-cols-4 gap-1.5">
+                          ${['Hadir', 'Izin', 'Sakit', 'Alfa'].map(opt => `
+                            <button type="button" class="status-btn ${st === opt ? 'is-active' : ''}" data-set-status="${opt}" data-mid="${escapeHTML(m.id)}">${opt}</button>
+                          `).join('')}
+                        </div>
+                        <input type="text" class="form-input sm:w-40 text-xs" data-set-note="${escapeHTML(m.id)}" value="${escapeHTML(rec.note || '')}" placeholder="Keterangan...">
+                      </div>
+                    ` : `
+                      <div class="shrink-0">
+                        <span class="badge-status ${st === 'Hadir' ? 'badge-hadir' : st === 'Izin' ? 'badge-izin' : st === 'Sakit' ? 'badge-sakit' : st === 'Alfa' ? 'badge-alfa' : 'badge-neutral'}">
+                          ${st || 'Belum Diabsen'}
+                        </span>
+                      </div>
+                    `}
+                  </div>
+                `;
+              }).join('')}
+            </section>
+          </div>
+        `;
+
+        bindAbsensiEvents(session);
+      }
+
+      function renderAnggotaCheckinPanel(jenisObj, session) {
+        const myRec = session && auth.user.memberId ? session.records[auth.user.memberId] : null;
+        return `
+          <section class="surface-card rounded-xl p-4 sm:p-5 space-y-4 border-2" style="border-color: var(--brand-primary);">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-extrabold">Absensi Mandiri Anggota (${jenisObj.tag})</h2>
+                <p class="text-xs text-muted">Ambil foto timestamp langsung (tanpa mirror) atau gunakan QR Code cadangan dari Pemantau.</p>
+              </div>
+              ${myRec && myRec.status ? `<span class="badge-status badge-hadir">Status Anda: ${escapeHTML(myRec.status)} (${escapeHTML(myRec.time || '')})</span>` : ''}
+            </div>
+
+            <!-- Camera Area -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+              <div class="space-y-2.5">
+                <div class="relative rounded-xl overflow-hidden bg-black aspect-[4/3] flex items-center justify-center">
+                  <video id="live-camera-video" class="camera-no-mirror w-full h-full object-cover hidden" autoplay playsinline muted></video>
+                  <div id="camera-placeholder" class="text-center p-4 text-white/80 text-xs space-y-2">
+                    <div class="font-bold text-sm">Kamera Belum Aktif</div>
+                    <div>Klik "Aktifkan Kamera" untuk mengambil foto timestamp tanpa mirror.</div>
+                  </div>
+                  <div id="camera-badge" class="hidden absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-black/70 text-white text-[11px] font-bold">
+                    Kamera Aktif (Tanpa Mirror)
+                  </div>
+                </div>
+                <canvas id="capture-canvas" class="hidden"></canvas>
+                <div id="camera-error-box" class="hidden rounded-lg p-3 text-xs font-semibold space-y-2" style="background-color: var(--danger-bg); color: var(--danger-text);">
+                  <div id="camera-error-msg">Kamera tidak dapat diakses.</div>
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" id="btn-fallback-qr-from-err" class="btn btn-gold min-h-[36px] px-3 text-xs">Absen Menggunakan QR Code dari Pemantau</button>
+                    <label class="btn btn-secondary min-h-[36px] px-3 text-xs cursor-pointer">
+                      Unggah Foto Kamera HP
+                      <input type="file" id="fallback-camera-file" accept="image/*" capture="user" class="hidden">
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" id="btn-start-camera" class="btn btn-primary flex-1">Aktifkan Kamera</button>
+                  <button type="button" id="btn-switch-camera" class="btn btn-secondary text-xs">Ganti Kamera</button>
+                </div>
+                <button type="button" id="btn-capture-absen" class="btn btn-gold w-full" disabled>
+                  Ambil Foto &amp; Absen Hadir
+                </button>
+                <button type="button" id="btn-open-qr-checkin" class="btn btn-secondary w-full">
+                  Gunakan QR Code Cadangan Pemantau
+                </button>
+
+                <div class="pt-3 border-t border-base space-y-2">
+                  <div class="text-xs font-bold text-muted uppercase">Berhalangan Hadir? Ajukan Izin / Sakit</div>
+                  <div class="flex gap-2">
+                    <input type="text" id="anggota-alasan-input" class="form-input text-xs" placeholder="Tulis alasan izin / sakit...">
+                    <button type="button" id="btn-ajukan-izin" class="btn btn-secondary text-xs px-3">Izin</button>
+                    <button type="button" id="btn-ajukan-sakit" class="btn btn-secondary text-xs px-3">Sakit</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function burnTimestampToCanvas(sourceImgOrVideo, width, height, jenisTag) {
+        const canvas = document.getElementById('capture-canvas');
+        canvas.width = width || 640;
+        canvas.height = height || 480;
+        const ctx = canvas.getContext('2d');
+        // WAJIB TANPA MIRROR: gambar langsung apa adanya tanpa ctx.scale(-1, 1)
+        ctx.drawImage(sourceImgOrVideo, 0, 0, canvas.width, canvas.height);
+
+        // Burn-in Watermark Timestamp Resmi
+        const pad = 12;
+        const boxH = 92;
+        ctx.fillStyle = 'rgba(13, 23, 18, 0.78)';
+        ctx.fillRect(0, canvas.height - boxH, canvas.width, boxH);
+        ctx.fillStyle = '#B68B2D';
+        ctx.fillRect(0, canvas.height - boxH, canvas.width, 3);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 14px "Plus Jakarta Sans", Arial, sans-serif';
+        ctx.fillText(`SITARA - SAKA WIRA KARTIKA | ${jenisTag}`, pad, canvas.height - boxH + 22);
+
+        ctx.font = '12px "Plus Jakarta Sans", Arial, sans-serif';
+        ctx.fillText(`Acara: ${ui.activeAcara}`, pad, canvas.height - boxH + 40);
+        ctx.fillText(`Anggota: ${auth.user.name} (${auth.user.nta || '-'}) | ${auth.user.email || '-'}`, pad, canvas.height - boxH + 58);
+
+        ctx.fillStyle = '#E4C067';
+        ctx.font = 'bold 12px "JetBrains Mono", monospace';
+        const loc = ui.gpsText || store.settings.koramil;
+        ctx.fillText(`${formatDateID(getTodayISO())} ${getCurrentWIB(true)} | ${loc}`, pad, canvas.height - boxH + 78);
+
+        return canvas.toDataURL('image/jpeg', 0.72);
+      }
+
+      function bindAbsensiEvents(session) {
+        document.querySelectorAll('[data-jenis-tab]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            stopCamera();
+            ui.activeJenis = btn.getAttribute('data-jenis-tab');
+            if (ui.activeJenis === 'rapat') ui.activeAcara = 'Rapat Koordinasi Program Kerja';
+            else if (ui.activeJenis === 'workshop') ui.activeAcara = 'Workshop Navigasi & Survival';
+            else ui.activeAcara = 'Latihan Rutin Krida Mingguan';
+            renderCurrentView();
+          });
+        });
+
+        const dateEl = document.getElementById('abs-date');
+        if (dateEl) dateEl.addEventListener('change', e => { ui.activeDate = e.target.value || getTodayISO(); renderCurrentView(); });
+
+        const acaraEl = document.getElementById('abs-acara');
+        if (acaraEl) acaraEl.addEventListener('change', e => { ui.activeAcara = e.target.value.trim() || 'Sesi Absensi'; renderCurrentView(); });
+
+        // Photo Lightbox
+        document.querySelectorAll('[data-view-photo]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const mid = btn.getAttribute('data-view-photo');
+            const m = store.members.find(x => x.id === mid);
+            const rec = session && session.records[mid];
+            if (!rec || !rec.photo) return;
+            openModal({
+              title: `Foto Timestamp - ${m ? m.nama : ''}`,
+              maxWidth: 'max-w-xl',
+              bodyHTML: `
+                <div class="space-y-3">
+                  <img src="${rec.photo}" alt="Foto Timestamp" class="w-full rounded-xl border border-base">
+                  <div class="text-xs text-muted font-mono-num">Waktu: ${escapeHTML(rec.time)} | Metode: ${escapeHTML(rec.method || 'Kamera Timestamp')}</div>
+                </div>
+              `
+            });
+          });
+        });
+
+        // Pemantau Controls
+        if (canEditAttendance()) {
+          const markAll = document.getElementById('btn-mark-all-hadir');
+          if (markAll) markAll.addEventListener('click', () => {
+            if (isReadOnlyRole()) return;
+            const s = getOrCreateSession(ui.activeJenis, ui.activeDate, ui.activeAcara);
+            const t = getCurrentWIB(true);
+            store.members.forEach(m => {
+              s.records[m.id] = { ...(s.records[m.id] || {}), status: 'Hadir', time: (s.records[m.id] && s.records[m.id].time) || t, method: (s.records[m.id] && s.records[m.id].method) || 'Input Pemantau' };
+            });
+            saveStore();
+            renderCurrentView();
+            showToast('Seluruh anggota ditandai Hadir.');
+          });
+
+          const resetBtn = document.getElementById('btn-reset-session');
+          if (resetBtn) resetBtn.addEventListener('click', () => {
+            if (isReadOnlyRole() || !session) return;
+            session.records = {};
+            saveStore();
+            renderCurrentView();
+            showToast('Catatan sesi ini telah direset.');
+          });
+
+          document.querySelectorAll('[data-set-status]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              if (isReadOnlyRole()) return;
+              const mid = btn.getAttribute('data-mid');
+              const st = btn.getAttribute('data-set-status');
+              const s = getOrCreateSession(ui.activeJenis, ui.activeDate, ui.activeAcara);
+              s.records[mid] = { ...(s.records[mid] || {}), status: st, time: getCurrentWIB(true), method: (s.records[mid] && s.records[mid].method) || 'Input Pemantau' };
+              saveStore();
+              renderCurrentView();
+            });
+          });
+
+          document.querySelectorAll('[data-set-note]').forEach(inp => {
+            inp.addEventListener('change', () => {
+              if (isReadOnlyRole()) return;
+              const mid = inp.getAttribute('data-set-note');
+              const s = getOrCreateSession(ui.activeJenis, ui.activeDate, ui.activeAcara);
+              s.records[mid] = { ...(s.records[mid] || {}), note: inp.value.trim() };
+              saveStore();
+            });
+          });
+        }
+
+        // Anggota Camera & QR Events
+        if (auth.user.role === 'anggota') {
+          const jenisObj = JENIS_ABSENSI.find(j => j.id === ui.activeJenis) || JENIS_ABSENSI[1];
+          const videoEl = document.getElementById('live-camera-video');
+          const placeholder = document.getElementById('camera-placeholder');
+          const badge = document.getElementById('camera-badge');
+          const errBox = document.getElementById('camera-error-box');
+          const errMsg = document.getElementById('camera-error-msg');
+          const captureBtn = document.getElementById('btn-capture-absen');
+
+          async function startCamera() {
+            stopCamera();
+            errBox.classList.add('hidden');
+            if (navigator.geolocation) {
+              navigator.geolocation.getCurrentPosition(
+                pos => { ui.gpsText = `${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`; },
+                () => { ui.gpsText = ''; },
+                { timeout: 4000 }
+              );
+            }
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+              errMsg.textContent = 'Peramban tidak mendukung akses kamera langsung. Gunakan QR Code dari Pemantau atau unggah foto kamera HP.';
+              errBox.classList.remove('hidden');
+              return;
+            }
+            try {
+              ui.cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: ui.cameraFacing } });
+              videoEl.srcObject = ui.cameraStream;
+              videoEl.classList.remove('hidden');
+              placeholder.classList.add('hidden');
+              badge.classList.remove('hidden');
+              captureBtn.disabled = false;
+            } catch (err) {
+              errMsg.textContent = 'Izin kamera ditolak atau perangkat tidak memiliki kamera aktif. Silakan gunakan QR Code cadangan dari Pemantau.';
+              errBox.classList.remove('hidden');
+            }
+          }
+
+          document.getElementById('btn-start-camera').addEventListener('click', startCamera);
+          document.getElementById('btn-switch-camera').addEventListener('click', () => {
+            ui.cameraFacing = ui.cameraFacing === 'user' ? 'environment' : 'user';
+            startCamera();
+          });
+
+          captureBtn.addEventListener('click', () => {
+            if (!ui.cameraStream) return;
+            const photoData = burnTimestampToCanvas(videoEl, videoEl.videoWidth || 640, videoEl.videoHeight || 480, jenisObj.tag);
+            const s = getOrCreateSession(ui.activeJenis, ui.activeDate, ui.activeAcara);
+            s.records[auth.user.memberId] = {
+              status: 'Hadir',
+              time: getCurrentWIB(true),
+              method: 'Kamera Timestamp',
+              note: '',
+              photo: photoData
+            };
+            saveStore();
+            stopCamera();
+            renderCurrentView();
+            showToast('Absensi Hadir dengan foto timestamp berhasil dicatat!');
+          });
+
+          const fallbackFile = document.getElementById('fallback-camera-file');
+          if (fallbackFile) {
+            fallbackFile.addEventListener('change', e => {
+              const file = e.target.files && e.target.files[0];
+              if (!file) return;
+              const img = new Image();
+              img.onload = () => {
+                const photoData = burnTimestampToCanvas(img, Math.min(img.width, 800), Math.min(img.height, 600), jenisObj.tag);
+                const s = getOrCreateSession(ui.activeJenis, ui.activeDate, ui.activeAcara);
+                s.records[auth.user.memberId] = {
+                  status: 'Hadir',
+                  time: getCurrentWIB(true),
+                  method: 'Kamera Timestamp',
+                  note: '',
+                  photo: photoData
+                };
+                saveStore();
+                renderCurrentView();
+                showToast('Absensi Hadir dari foto kamera HP berhasil dicatat!');
+              };
+              img.src = URL.createObjectURL(file);
+            });
+          }
+
+          const openQRModal = () => {
+            openModal({
+              title: 'Absen Menggunakan QR Code Pemantau',
+              bodyHTML: `
+                <form id="qr-redeem-form" class="space-y-4">
+                  <p class="text-xs text-muted">Masukkan Kode Token QR Code aktif yang diberikan oleh Pemantau jika kamera tidak dapat diakses.</p>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-muted mb-1">Kode Token QR</label>
+                    <input type="text" id="qr-token-input" class="form-input font-mono-num uppercase" placeholder="Contoh: SWK-KGT-2026" required>
+                  </div>
+                  <div id="qr-redeem-err" class="hidden text-xs font-semibold p-2.5 rounded-lg" style="background-color: var(--danger-bg); color: var(--danger-text);"></div>
+                </form>
+              `,
+              footerHTML: `
+                <button type="button" id="qr-cancel-btn" class="btn btn-secondary">Batal</button>
+                <button type="submit" form="qr-redeem-form" class="btn btn-primary">Verifikasi &amp; Absen Hadir</button>
+              `,
+              onMount: () => {
+                document.getElementById('qr-cancel-btn').addEventListener('click', closeModal);
+                document.getElementById('qr-redeem-form').addEventListener('submit', e => {
+                  e.preventDefault();
+                  const token = document.getElementById('qr-token-input').value.trim().toUpperCase();
+                  const err = document.getElementById('qr-redeem-err');
+                  const qr = store.qrCodes.find(q => q.token.toUpperCase() === token && q.active);
+                  if (!qr) {
+                    err.textContent = 'Kode Token QR tidak ditemukan atau sudah dinonaktifkan Pemantau.';
+                    err.classList.remove('hidden');
+                    return;
+                  }
+                  if (new Date(qr.expiresAt) < new Date()) {
+                    err.textContent = 'Kode Token QR ini sudah kedaluwarsa.';
+                    err.classList.remove('hidden');
+                    return;
+                  }
+                  const s = getOrCreateSession(qr.jenis, getTodayISO(), qr.namaAcara);
+                  s.records[auth.user.memberId] = {
+                    status: 'Hadir',
+                    time: getCurrentWIB(true),
+                    method: 'Via QR Cadangan',
+                    note: `QR: ${qr.token}`,
+                    photo: null
+                  };
+                  ui.activeJenis = qr.jenis;
+                  ui.activeDate = getTodayISO();
+                  ui.activeAcara = qr.namaAcara;
+                  saveStore();
+                  closeModal();
+                  renderCurrentView();
+                  showToast(`Berhasil absen Hadir via QR Cadangan (${qr.token}).`);
+                });
+              }
+            });
+          };
+
+          document.getElementById('btn-open-qr-checkin').addEventListener('click', openQRModal);
+          const errQrBtn = document.getElementById('btn-fallback-qr-from-err');
+          if (errQrBtn) errQrBtn.addEventListener('click', openQRModal);
+
+          const submitLeave = (statusType) => {
+            const alasan = document.getElementById('anggota-alasan-input').value.trim();
+            if (!alasan) {
+              showToast(`Tuliskan alasan ${statusType} terlebih dahulu.`, 'error');
+              return;
+            }
+            const s = getOrCreateSession(ui.activeJenis, ui.activeDate, ui.activeAcara);
+            s.records[auth.user.memberId] = {
+              status: statusType,
+              time: getCurrentWIB(true),
+              method: 'Pengajuan Anggota',
+              note: alasan,
+              photo: null
+            };
+            saveStore();
+            renderCurrentView();
+            showToast(`Pengajuan ${statusType} berhasil dicatat.`);
+          };
+          document.getElementById('btn-ajukan-izin').addEventListener('click', () => submitLeave('Izin'));
+          document.getElementById('btn-ajukan-sakit').addEventListener('click', () => submitLeave('Sakit'));
+        }
+      }
+
+      /* ======================================================================
+         VIEW 2: QR CODE CADANGAN (HANYA PEMANTAU YANG BISA MEMBUAT)
+         ====================================================================== */
+      function renderQRCodeView(container) {
+        container.innerHTML = `
+          <div class="space-y-5">
+            <div>
+              <h1 class="text-2xl font-extrabold tracking-tight">QR Code Cadangan Absensi</h1>
+              <p class="text-sm text-muted mt-0.5">Digunakan anggota jika kamera tidak bisa diakses. Hanya akun Pemantau yang dapat membuat QR Code.</p>
+            </div>
+
+            ${canCreateQR() ? `
+              <section class="surface-card rounded-xl p-5">
+                <h2 class="text-base font-bold mb-3">Buat QR Code Sesi Baru</h2>
+                <form id="qr-create-form" class="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-muted mb-1">Jenis Absensi</label>
+                    <select id="qr-jenis" class="form-input">
+                      <option value="rapat">Absensi Rapat</option>
+                      <option value="kegiatan" selected>Absensi Kegiatan</option>
+                      <option value="workshop">Absensi Workshop</option>
+                    </select>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase text-muted mb-1">Nama Acara</label>
+                    <input type="text" id="qr-acara" class="form-input" value="${escapeHTML(ui.activeAcara)}" required>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-muted mb-1">Berlaku (Menit)</label>
+                    <input type="number" id="qr-minutes" class="form-input font-mono-num" value="60" min="5" max="480">
+                  </div>
+                  <div class="sm:col-span-4 flex justify-end">
+                    <button type="submit" class="btn btn-primary">Generate QR Code</button>
+                  </div>
+                </form>
+              </section>
+            ` : `
+              <div class="surface-elevated rounded-xl p-4 text-xs text-muted">
+                Anda masuk sebagai <strong>${escapeHTML(auth.user.label)}</strong>. Pembuatan dan penonaktifan QR Code hanya diizinkan untuk akun <strong>Pemantau</strong>.
+              </div>
+            `}
+
+            <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${store.qrCodes.map(qr => {
+                const expired = new Date(qr.expiresAt) < new Date();
+                const isActive = qr.active && !expired;
+                return `
+                  <div class="surface-card rounded-xl p-5 flex flex-col sm:flex-row gap-4 items-center">
+                    <div id="qr-box-${escapeHTML(qr.id)}" class="bg-white p-2.5 rounded-xl border border-base shrink-0 w-36 h-36 flex items-center justify-center"></div>
+                    <div class="flex-1 min-w-0 space-y-2 text-center sm:text-left">
+                      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                        <span class="badge-status ${isActive ? 'badge-hadir' : 'badge-alfa'}">${isActive ? 'Aktif' : 'Nonaktif / Kedaluwarsa'}</span>
+                        <span class="badge-status badge-gold uppercase">${escapeHTML(qr.jenis)}</span>
+                      </div>
+                      <div class="font-bold text-base">${escapeHTML(qr.namaAcara)}</div>
+                      <div class="font-mono-num text-lg font-extrabold tracking-wider" style="color: var(--brand-primary);">${escapeHTML(qr.token)}</div>
+                      <div class="text-[11px] text-muted">Dibuat oleh: ${escapeHTML(qr.createdBy)}</div>
+                      <div class="flex flex-wrap justify-center sm:justify-start gap-2 pt-1">
+                        <button type="button" class="btn btn-secondary min-h-[36px] px-3 text-xs" data-copy-token="${escapeHTML(qr.token)}">Salin Token</button>
+                        ${canCreateQR() && isActive ? `<button type="button" class="btn btn-danger min-h-[36px] px-3 text-xs" data-disable-qr="${escapeHTML(qr.id)}">Nonaktifkan</button>` : ''}
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </section>
+          </div>
+        `;
+
+        // Render QR visual (QRCode.js with fallback canvas)
+        store.qrCodes.forEach(qr => {
+          const box = document.getElementById(`qr-box-${qr.id}`);
+          if (!box) return;
+          if (typeof QRCode !== 'undefined') {
+            new QRCode(box, { text: qr.token, width: 120, height: 120, colorDark: '#132019', colorLight: '#ffffff' });
+          } else {
+            drawFallbackQR(box, qr.token);
+          }
+        });
+
+        const createForm = document.getElementById('qr-create-form');
+        if (createForm) {
+          createForm.addEventListener('submit', e => {
+            e.preventDefault();
+            if (!canCreateQR() || isReadOnlyRole()) return;
+            const jenis = document.getElementById('qr-jenis').value;
+            const namaAcara = document.getElementById('qr-acara').value.trim();
+            const mins = parseInt(document.getElementById('qr-minutes').value, 10) || 60;
+            const prefix = jenis === 'rapat' ? 'RPT' : jenis === 'workshop' ? 'WKS' : 'KGT';
+            const token = `SWK-${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
+            store.qrCodes.unshift({
+              id: generateId('qr'),
+              token,
+              jenis,
+              namaAcara,
+              createdBy: auth.user.name,
+              createdAt: new Date().toISOString(),
+              expiresAt: new Date(Date.now() + mins * 60000).toISOString(),
+              active: true
+            });
+            saveStore();
+            renderCurrentView();
+            showToast(`QR Code ${token} berhasil dibuat.`);
+          });
+        }
+
+        document.querySelectorAll('[data-copy-token]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            copyTextToClipboard(btn.getAttribute('data-copy-token'));
+            showToast('Kode Token QR disalin ke clipboard.');
+          });
+        });
+
+        document.querySelectorAll('[data-disable-qr]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            if (!canCreateQR() || isReadOnlyRole()) return;
+            const q = store.qrCodes.find(x => x.id === btn.getAttribute('data-disable-qr'));
+            if (q) { q.active = false; saveStore(); renderCurrentView(); showToast('QR Code dinonaktifkan.'); }
+          });
+        });
+      }
+
+      function drawFallbackQR(container, text) {
+        const c = document.createElement('canvas');
+        c.width = 120; c.height = 120;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, 120, 120);
+        ctx.fillStyle = '#132019';
+        let seed = 0;
+        for (let i = 0; i < text.length; i++) seed = (seed * 31 + text.charCodeAt(i)) % 9973;
+        const size = 10;
+        for (let r = 1; r < 11; r++) {
+          for (let col = 1; col < 11; col++) {
+            if (((seed + r * 17 + col * 31) % 3) === 0) ctx.fillRect(col * size, r * size, size - 1, size - 1);
+          }
+        }
+        container.appendChild(c);
+      }
+
+      /* ======================================================================
+         VIEW 3: REKAP & LAPORAN ABSENSI
+         ====================================================================== */
+      function renderRekapView(container) {
+        const filteredSessions = store.sessions.filter(s => {
+          if (ui.rekapJenisFilter !== 'Semua' && s.jenis !== ui.rekapJenisFilter) return false;
+          if (ui.rekapMonth && !(s.date || '').startsWith(ui.rekapMonth)) return false;
+          return true;
+        });
+
+        const rows = store.members.filter(m => ui.rekapKrida === 'Semua' || m.krida === ui.rekapKrida).map(m => {
+          let h = 0, i = 0, s = 0, a = 0;
+          filteredSessions.forEach(ses => {
+            const rec = ses.records && ses.records[m.id];
+            if (!rec) return;
+            if (rec.status === 'Hadir') h++;
+            else if (rec.status === 'Izin') i++;
+            else if (rec.status === 'Sakit') s++;
+            else if (rec.status === 'Alfa') a++;
+          });
+          const tot = h + i + s + a;
+          const pct = tot > 0 ? Math.round((h / tot) * 100) : 0;
+          return { m, h, i, s, a, tot, pct };
+        });
+
+        container.innerHTML = `
+          <div class="space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-2xl font-extrabold tracking-tight">Rekap &amp; Laporan Absensi</h1>
+                <p class="text-sm text-muted mt-0.5">Rekap kumulatif Hadir, Izin, Sakit, dan Alfa untuk seluruh jenis kegiatan.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="btn-export-abs-csv" class="btn btn-secondary text-xs">Ekspor CSV</button>
+                <button type="button" id="btn-print-abs" class="btn btn-primary text-xs">Cetak Laporan Resmi</button>
+              </div>
+            </div>
+
+            <div class="surface-card rounded-xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-xs font-bold uppercase text-muted mb-1">Jenis Absensi</label>
+                <select id="rek-jenis" class="form-input">
+                  <option value="Semua" ${ui.rekapJenisFilter === 'Semua' ? 'selected' : ''}>Semua Jenis</option>
+                  <option value="rapat" ${ui.rekapJenisFilter === 'rapat' ? 'selected' : ''}>Rapat</option>
+                  <option value="kegiatan" ${ui.rekapJenisFilter === 'kegiatan' ? 'selected' : ''}>Kegiatan</option>
+                  <option value="workshop" ${ui.rekapJenisFilter === 'workshop' ? 'selected' : ''}>Workshop</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-muted mb-1">Bulan</label>
+                <input type="month" id="rek-month" class="form-input font-mono-num" value="${escapeHTML(ui.rekapMonth)}">
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-muted mb-1">Krida</label>
+                <select id="rek-krida" class="form-input">
+                  <option value="Semua">Semua Krida</option>
+                  ${KRIDA_LIST.map(k => `<option value="${escapeHTML(k)}" ${ui.rekapKrida === k ? 'selected' : ''}>${escapeHTML(k)}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="surface-card rounded-xl overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr class="surface-elevated border-b border-base text-xs uppercase text-muted">
+                      <th class="py-3 px-4">Nama Anggota</th>
+                      <th class="py-3 px-4">NTA</th>
+                      <th class="py-3 px-4">Krida</th>
+                      <th class="py-3 px-3 text-center">H</th>
+                      <th class="py-3 px-3 text-center">I</th>
+                      <th class="py-3 px-3 text-center">S</th>
+                      <th class="py-3 px-3 text-center">A</th>
+                      <th class="py-3 px-4 text-right">% Hadir</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[var(--border-color)] font-mono-num">
+                    ${rows.map(r => `
+                      <tr>
+                        <td class="py-3 px-4 font-sans font-bold">${escapeHTML(r.m.nama)}</td>
+                        <td class="py-3 px-4 text-muted">${escapeHTML(r.m.nta)}</td>
+                        <td class="py-3 px-4 font-sans">${escapeHTML(r.m.krida)}</td>
+                        <td class="py-3 px-3 text-center font-bold" style="color: var(--status-hadir-text);">${r.h}</td>
+                        <td class="py-3 px-3 text-center font-bold" style="color: var(--status-izin-text);">${r.i}</td>
+                        <td class="py-3 px-3 text-center font-bold" style="color: var(--status-sakit-text);">${r.s}</td>
+                        <td class="py-3 px-3 text-center font-bold" style="color: var(--status-alfa-text);">${r.a}</td>
+                        <td class="py-3 px-4 text-right font-extrabold">${r.pct}%</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('rek-jenis').addEventListener('change', e => { ui.rekapJenisFilter = e.target.value; renderCurrentView(); });
+        document.getElementById('rek-month').addEventListener('change', e => { ui.rekapMonth = e.target.value; renderCurrentView(); });
+        document.getElementById('rek-krida').addEventListener('change', e => { ui.rekapKrida = e.target.value; renderCurrentView(); });
+
+        document.getElementById('btn-export-abs-csv').addEventListener('click', () => {
+          const lines = ['No,Nama,NTA,Gmail,Krida,Hadir,Izin,Sakit,Alfa,Persentase'];
+          rows.forEach((r, idx) => lines.push(`${idx + 1},"${r.m.nama}","${r.m.nta}","${r.m.gmail || ''}","${r.m.krida}",${r.h},${r.i},${r.s},${r.a},${r.pct}%`));
+          downloadFile('\uFEFF' + lines.join('\r\n'), `SITARA_Rekap_Absensi_${ui.rekapMonth || 'Semua'}.csv`, 'text/csv;charset=utf-8;');
+          showToast('CSV Rekap Absensi berhasil diunduh.');
+        });
+
+        document.getElementById('btn-print-abs').addEventListener('click', () => {
+          printDocument({
+            title: 'LAPORAN REKAPITULASI KEHADIRAN ANGGOTA',
+            subtitle: `Jenis: ${ui.rekapJenisFilter.toUpperCase()} | Periode: ${ui.rekapMonth || 'Semua'} | Krida: ${ui.rekapKrida}`,
+            bodyHTML: `
+              <table class="print-table">
+                <thead><tr><th>No</th><th>Nama Lengkap</th><th>NTA</th><th>Krida</th><th>H</th><th>I</th><th>S</th><th>A</th><th>%</th></tr></thead>
+                <tbody>
+                  ${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${escapeHTML(r.m.nama)}</td><td>${escapeHTML(r.m.nta)}</td><td>${escapeHTML(r.m.krida)}</td><td>${r.h}</td><td>${r.i}</td><td>${r.s}</td><td>${r.a}</td><td>${r.pct}%</td></tr>`).join('')}
+                </tbody>
+              </table>
+            `,
+            leftSigTitle: 'Pamong Saka Wira Kartika',
+            leftSigName: store.settings.pamongNama,
+            leftSigId: `NRP/NIP. ${store.settings.pamongNrp}`,
+            rightSigTitle: 'Ketua Dewan Saka',
+            rightSigName: store.settings.ketuaNama,
+            rightSigId: `NTA. ${store.settings.ketuaNta}`
+          });
+        });
+      }
+
+      /* ======================================================================
+         VIEW 4: NOTULEN ACARA (KHUSUS AKUN KRANI, READ-ONLY UNTUK PIMPINAN)
+         ====================================================================== */
+      function renderNotulenView(container) {
+        const editable = canEditNotulen() && !isReadOnlyRole();
+
+        container.innerHTML = `
+          <div class="space-y-5">
+            <div>
+              <h1 class="text-2xl font-extrabold tracking-tight">Notulen Acara Resmi (Krani)</h1>
+              <p class="text-sm text-muted mt-0.5">Ruang khusus Krani untuk menyusun dan mencetak notulen resmi Rapat, Kegiatan, maupun Workshop.</p>
+            </div>
+
+            ${editable ? `
+              <section class="surface-card rounded-xl p-5">
+                <h2 class="text-base font-bold mb-3">Tulis Notulen Baru</h2>
+                <form id="notulen-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-muted mb-1">Nomor Notulen</label>
+                    <input type="text" id="not-nomor" class="form-input font-mono-num" value="00${store.minutes.length + 1}/NOT-SWK/XII/2026" required>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-muted mb-1">Kategori</label>
+                    <select id="not-kat" class="form-input">
+                      <option value="Rapat">Rapat</option>
+                      <option value="Kegiatan">Kegiatan</option>
+                      <option value="Workshop">Workshop</option>
+                    </select>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase text-muted mb-1">Judul Acara</label>
+                    <input type="text" id="not-judul" class="form-input" placeholder="Contoh: Rapat Evaluasi Latihan Krida" required>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-muted mb-1">Tanggal</label>
+                    <input type="date" id="not-tgl" class="form-input font-mono-num" value="${getTodayISO()}">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-muted mb-1">Waktu Mulai - Selesai</label>
+                    <input type="text" id="not-waktu" class="form-input" value="08:00 - 10:00 WIB">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-muted mb-1">Tempat</label>
+                    <input type="text" id="not-tempat" class="form-input" value="Aula Makoramil">
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase text-muted mb-1">Pimpinan Acara</label>
+                    <input type="text" id="not-pimpinan" class="form-input" value="${escapeHTML(store.settings.ketuaNama)}">
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase text-muted mb-1">Jumlah Hadir</label>
+                    <div class="flex gap-2">
+                      <input type="text" id="not-hadir" class="form-input" placeholder="Contoh: 18 Anggota">
+                      <button type="button" id="btn-sync-hadir-notulen" class="btn btn-secondary text-xs">Sinkron dari Absensi</button>
+                    </div>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase text-muted mb-1">Agenda Acara</label>
+                    <textarea id="not-agenda" rows="2" class="form-input" placeholder="Tuliskan poin agenda..."></textarea>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase text-muted mb-1">Isi Pembahasan</label>
+                    <textarea id="not-bahas" rows="3" class="form-input" placeholder="Ringkasan jalannya acara dan pembahasan..." required></textarea>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold uppercase text-muted mb-1">Keputusan &amp; Tindak Lanjut</label>
+                    <textarea id="not-keputusan" rows="2" class="form-input" placeholder="Keputusan resmi dan tindak lanjut..."></textarea>
+                  </div>
+                  <div class="sm:col-span-2 flex justify-end">
+                    <button type="submit" class="btn btn-primary">Simpan Notulen</button>
+                  </div>
+                </form>
+              </section>
+            ` : ''}
+
+            <section class="space-y-3">
+              <h2 class="text-sm font-bold uppercase tracking-wider text-muted">Arsip Notulen (${store.minutes.length})</h2>
+              ${store.minutes.map(n => `
+                <div class="surface-card rounded-xl p-5 space-y-2.5">
+                  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <span class="badge-status badge-gold">${escapeHTML(n.kategori)}</span>
+                        <span class="font-mono-num text-xs text-muted">${escapeHTML(n.nomor)}</span>
+                      </div>
+                      <h3 class="font-extrabold text-base mt-1">${escapeHTML(n.judul)}</h3>
+                    </div>
+                    <div class="flex gap-2 shrink-0">
+                      <button type="button" class="btn btn-primary min-h-[36px] px-3 text-xs" data-print-notulen="${escapeHTML(n.id)}">Cetak Notulen Resmi</button>
+                      ${editable ? `<button type="button" class="btn btn-danger min-h-[36px] px-3 text-xs" data-del-notulen="${escapeHTML(n.id)}">Hapus</button>` : ''}
+                    </div>
+                  </div>
+                  <div class="text-xs text-muted">
+                    ${escapeHTML(formatDateID(n.tanggal))} | ${escapeHTML(n.waktu)} | Tempat: ${escapeHTML(n.tempat)} | Hadir: ${escapeHTML(n.jumlahHadir)}
+                  </div>
+                  <div class="text-sm whitespace-pre-line surface-elevated rounded-lg p-3">
+                    <strong>Pembahasan:</strong>\n${escapeHTML(n.pembahasan)}\n\n<strong>Keputusan:</strong>\n${escapeHTML(n.keputusan || '-')}
+                  </div>
+                </div>
+              `).join('')}
+            </section>
+          </div>
+        `;
+
+        if (editable) {
+          document.getElementById('btn-sync-hadir-notulen').addEventListener('click', () => {
+            const latest = store.sessions[0];
+            const st = computeStats(latest);
+            document.getElementById('not-hadir').value = `${st.hadir} Anggota Hadir`;
+            showToast('Jumlah hadir disinkronkan dari sesi absensi terbaru.', 'info');
+          });
+
+          document.getElementById('notulen-form').addEventListener('submit', e => {
+            e.preventDefault();
+            if (!canEditNotulen() || isReadOnlyRole()) return;
+            store.minutes.unshift({
+              id: generateId('not'),
+              nomor: document.getElementById('not-nomor').value.trim(),
+              kategori: document.getElementById('not-kat').value,
+              judul: document.getElementById('not-judul').value.trim(),
+              tanggal: document.getElementById('not-tgl').value,
+              waktu: document.getElementById('not-waktu').value.trim(),
+              tempat: document.getElementById('not-tempat').value.trim(),
+              pimpinan: document.getElementById('not-pimpinan').value.trim(),
+              jumlahHadir: document.getElementById('not-hadir').value.trim() || '-',
+              agenda: document.getElementById('not-agenda').value.trim(),
+              pembahasan: document.getElementById('not-bahas').value.trim(),
+              keputusan: document.getElementById('not-keputusan').value.trim(),
+              kraniNama: store.settings.kraniNama || auth.user.name,
+              ketuaNama: store.settings.ketuaNama,
+              pamongNama: store.settings.pamongNama
+            });
+            saveStore();
+            renderCurrentView();
+            showToast('Notulen acara berhasil disimpan.');
+          });
+
+          document.querySelectorAll('[data-del-notulen]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              if (!canEditNotulen() || isReadOnlyRole()) return;
+              store.minutes = store.minutes.filter(x => x.id !== btn.getAttribute('data-del-notulen'));
+              saveStore();
+              renderCurrentView();
+              showToast('Notulen berhasil dihapus.');
+            });
+          });
+        }
+
+        document.querySelectorAll('[data-print-notulen]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const n = store.minutes.find(x => x.id === btn.getAttribute('data-print-notulen'));
+            if (!n) return;
+            printDocument({
+              title: `NOTULEN ${n.kategori.toUpperCase()}`,
+              subtitle: `Nomor: ${n.nomor}`,
+              bodyHTML: `
+                <table class="print-table" style="margin-bottom:14px;">
+                  <tr><th style="width:28%;">Judul Acara</th><td>${escapeHTML(n.judul)}</td></tr>
+                  <tr><th>Hari / Tanggal</th><td>${escapeHTML(formatDateID(n.tanggal))}</td></tr>
+                  <tr><th>Waktu</th><td>${escapeHTML(n.waktu)}</td></tr>
+                  <tr><th>Tempat</th><td>${escapeHTML(n.tempat)}</td></tr>
+                  <tr><th>Pimpinan Acara</th><td>${escapeHTML(n.pimpinan)}</td></tr>
+                  <tr><th>Jumlah Hadir</th><td>${escapeHTML(n.jumlahHadir)}</td></tr>
+                </table>
+                <div style="font-size:12px; line-height:1.6;">
+                  <p><strong>I. AGENDA ACARA</strong><br>${escapeHTML(n.agenda || '-').replace(/\n/g, '<br>')}</p>
+                  <p style="margin-top:10px;"><strong>II. ISI PEMBAHASAN</strong><br>${escapeHTML(n.pembahasan || '-').replace(/\n/g, '<br>')}</p>
+                  <p style="margin-top:10px;"><strong>III. KEPUTUSAN &amp; TINDAK LANJUT</strong><br>${escapeHTML(n.keputusan || '-').replace(/\n/g, '<br>')}</p>
+                </div>
+              `,
+              leftSigTitle: 'Mengetahui, Ketua Dewan Saka',
+              leftSigName: n.ketuaNama || store.settings.ketuaNama,
+              leftSigId: `NTA. ${store.settings.ketuaNta}`,
+              rightSigTitle: 'Krani / Sekretaris',
+              rightSigName: n.kraniNama || store.settings.kraniNama,
+              rightSigId: 'Saka Wira Kartika'
+            });
+          });
+        });
+      }
+
+      /* ======================================================================
+         VIEW 5: KAS MINGGUAN (KHUSUS JURANG / JURU UANG, READ-ONLY PIMPINAN)
+         ====================================================================== */
+      function renderKasView(container) {
+        const editable = canEditKas() && !isReadOnlyRole();
+        const nominal = store.dues.nominal || 5000;
+        const sessionForDate = store.sessions.find(s => s.date === ui.duesDate) || null;
+
+        let lunasCount = 0;
+        let totalMingguIni = 0;
+        store.members.forEach(m => {
+          const rec = store.dues.records[`${ui.duesDate}|${m.id}`];
+          if (rec && rec.paid) { lunasCount++; totalMingguIni += Number(rec.amount || nominal); }
+        });
+        const totalKumulatif = Object.values(store.dues.records).reduce((sum, r) => sum + (r && r.paid ? Number(r.amount || 0) : 0), 0);
+
+        container.innerHTML = `
+          <div class="space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-2xl font-extrabold tracking-tight">Checklist Kas Mingguan (Jurang)</h1>
+                <p class="text-sm text-muted mt-0.5">Kelola pembayaran kas mingguan bagi anggota yang telah melakukan absensi.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" id="btn-export-kas-csv" class="btn btn-secondary text-xs">Ekspor CSV Kas</button>
+                <button type="button" id="btn-print-kas" class="btn btn-primary text-xs">Cetak Laporan Kas Resmi</button>
+              </div>
+            </div>
+
+            <section class="surface-card rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold uppercase text-muted mb-1">Tanggal / Minggu Absensi</label>
+                <input type="date" id="kas-date" class="form-input font-mono-num" value="${escapeHTML(ui.duesDate)}">
+              </div>
+              <div>
+                <label class="block text-xs font-bold uppercase text-muted mb-1">Nominal Kas Mingguan (Rp)</label>
+                <input type="number" id="kas-nominal" class="form-input font-mono-num" value="${nominal}" step="1000" ${editable ? '' : 'disabled'}>
+              </div>
+            </section>
+
+            <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              <div class="surface-card rounded-xl p-3.5" style="border-left:4px solid var(--status-hadir-text);">
+                <div class="text-xs text-muted font-semibold">Sudah Lunas</div>
+                <div class="text-xl font-extrabold font-mono-num">${lunasCount} / ${store.members.length}</div>
+              </div>
+              <div class="surface-card rounded-xl p-3.5" style="border-left:4px solid var(--status-alfa-text);">
+                <div class="text-xs text-muted font-semibold">Belum Bayar</div>
+                <div class="text-xl font-extrabold font-mono-num">${store.members.length - lunasCount}</div>
+              </div>
+              <div class="surface-card rounded-xl p-3.5" style="border-left:4px solid var(--accent-gold-bright);">
+                <div class="text-xs text-muted font-semibold">Terkumpul Minggu Ini</div>
+                <div class="text-xl font-extrabold font-mono-num">${formatRupiah(totalMingguIni)}</div>
+              </div>
+              <div class="surface-card rounded-xl p-3.5" style="border-left:4px solid var(--brand-primary);">
+                <div class="text-xs text-muted font-semibold">Saldo Kas Kumulatif</div>
+                <div class="text-xl font-extrabold font-mono-num">${formatRupiah(totalKumulatif)}</div>
+              </div>
+            </section>
+
+            <div class="surface-card rounded-xl overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr class="surface-elevated border-b border-base text-xs uppercase text-muted">
+                      <th class="py-3 px-4">Anggota</th>
+                      <th class="py-3 px-4">Status Absensi</th>
+                      <th class="py-3 px-4 text-center">Checklist Lunas Kas</th>
+                      <th class="py-3 px-4">Waktu Bayar</th>
+                      <th class="py-3 px-4">Catatan</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[var(--border-color)]">
+                    ${store.members.map(m => {
+                      const absRec = sessionForDate && sessionForDate.records[m.id];
+                      const sudahAbsen = absRec && absRec.status === 'Hadir';
+                      const dueKey = `${ui.duesDate}|${m.id}`;
+                      const dueRec = store.dues.records[dueKey] || { paid: false, paidAt: '-', note: '' };
+                      return `
+                        <tr>
+                          <td class="py-3 px-4">
+                            <div class="font-bold">${escapeHTML(m.nama)}</div>
+                            <div class="text-xs text-muted font-mono-num">${escapeHTML(m.nta)} | ${escapeHTML(m.krida)}</div>
+                          </td>
+                          <td class="py-3 px-4">
+                            <span class="badge-status ${sudahAbsen ? 'badge-hadir' : 'badge-neutral'}">
+                              ${sudahAbsen ? 'Sudah Absen Hadir' : (absRec && absRec.status ? absRec.status : 'Belum Absen')}
+                            </span>
+                          </td>
+                          <td class="py-3 px-4 text-center">
+                            <label class="inline-flex items-center gap-2 font-semibold text-xs">
+                              <input type="checkbox" class="w-5 h-5 accent-[#1B4332]" data-toggle-kas="${escapeHTML(m.id)}" ${dueRec.paid ? 'checked' : ''} ${editable ? '' : 'disabled'}>
+                              <span>${dueRec.paid ? 'Lunas' : 'Belum'}</span>
+                            </label>
+                          </td>
+                          <td class="py-3 px-4 font-mono-num text-xs text-muted">${escapeHTML(dueRec.paid ? dueRec.paidAt : '-')}</td>
+                          <td class="py-3 px-4">
+                            <input type="text" class="form-input min-h-[36px] text-xs" data-kas-note="${escapeHTML(m.id)}" value="${escapeHTML(dueRec.note || '')}" placeholder="Tunai / QRIS..." ${editable ? '' : 'disabled'}>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('kas-date').addEventListener('change', e => { ui.duesDate = e.target.value || getTodayISO(); renderCurrentView(); });
+
+        if (editable) {
+          document.getElementById('kas-nominal').addEventListener('change', e => {
+            if (!canEditKas() || isReadOnlyRole()) return;
+            store.dues.nominal = Math.max(0, parseInt(e.target.value, 10) || 0);
+            saveStore();
+            renderCurrentView();
+          });
+
+          document.querySelectorAll('[data-toggle-kas]').forEach(cb => {
+            cb.addEventListener('change', () => {
+              if (!canEditKas() || isReadOnlyRole()) return;
+              const mid = cb.getAttribute('data-toggle-kas');
+              const key = `${ui.duesDate}|${mid}`;
+              const prev = store.dues.records[key] || {};
+              store.dues.records[key] = {
+                paid: cb.checked,
+                amount: store.dues.nominal || 5000,
+                paidAt: cb.checked ? getCurrentWIB() : '-',
+                note: prev.note || 'Tunai'
+              };
+              saveStore();
+              renderCurrentView();
+            });
+          });
+
+          document.querySelectorAll('[data-kas-note]').forEach(inp => {
+            inp.addEventListener('change', () => {
+              if (!canEditKas() || isReadOnlyRole()) return;
+              const mid = inp.getAttribute('data-kas-note');
+              const key = `${ui.duesDate}|${mid}`;
+              store.dues.records[key] = { ...(store.dues.records[key] || { paid: false, amount: store.dues.nominal }), note: inp.value.trim() };
+              saveStore();
+            });
+          });
+        }
+
+        document.getElementById('btn-export-kas-csv').addEventListener('click', () => {
+          const lines = ['No,Nama,NTA,Tanggal,Status Kas,Nominal,Waktu Bayar,Catatan'];
+          store.members.forEach((m, idx) => {
+            const r = store.dues.records[`${ui.duesDate}|${m.id}`] || {};
+            lines.push(`${idx + 1},"${m.nama}","${m.nta}","${ui.duesDate}","${r.paid ? 'Lunas' : 'Belum'}",${r.paid ? r.amount : 0},"${r.paidAt || '-'}","${r.note || ''}"`);
+          });
+          downloadFile('\uFEFF' + lines.join('\r\n'), `SITARA_Kas_Mingguan_${ui.duesDate}.csv`, 'text/csv;charset=utf-8;');
+          showToast('CSV Kas Mingguan berhasil diunduh.');
+        });
+
+        document.getElementById('btn-print-kas').addEventListener('click', () => {
+          printDocument({
+            title: 'LAPORAN CHECKLIST KAS MINGGUAN',
+            subtitle: `Tanggal: ${formatDateID(ui.duesDate)} | Nominal: ${formatRupiah(nominal)} | Terkumpul: ${formatRupiah(totalMingguIni)}`,
+            bodyHTML: `
+              <table class="print-table">
+                <thead><tr><th>No</th><th>Nama Lengkap</th><th>NTA</th><th>Status Kas</th><th>Nominal</th><th>Waktu Bayar</th><th>Catatan</th></tr></thead>
+                <tbody>
+                  ${store.members.map((m, idx) => {
+                    const r = store.dues.records[`${ui.duesDate}|${m.id}`] || {};
+                    return `<tr><td>${idx + 1}</td><td>${escapeHTML(m.nama)}</td><td>${escapeHTML(m.nta)}</td><td>${r.paid ? 'LUNAS' : 'BELUM'}</td><td>${r.paid ? formatRupiah(r.amount) : 'Rp 0'}</td><td>${escapeHTML(r.paid ? r.paidAt : '-')}</td><td>${escapeHTML(r.note || '-')}</td></tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+              <div style="margin-top:12px; font-size:12px; font-weight:700;">Total Terkumpul Minggu Ini: ${formatRupiah(totalMingguIni)} | Total Saldo Kas Kumulatif: ${formatRupiah(totalKumulatif)}</div>
+            `,
+            leftSigTitle: 'Mengetahui, Ketua Dewan Saka',
+            leftSigName: store.settings.ketuaNama,
+            leftSigId: `NTA. ${store.settings.ketuaNta}`,
+            rightSigTitle: 'Jurang / Juru Uang',
+            rightSigName: store.settings.jurangNama,
+            rightSigId: 'Saka Wira Kartika'
+          });
+        });
+      }
+
+      /* ======================================================================
+         VIEW 6: DATA ANGGOTA
+         ====================================================================== */
+      function renderAnggotaView(container) {
+        const editable = canManageMembers() && !isReadOnlyRole();
+        container.innerHTML = `
+          <div class="space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="text-2xl font-extrabold tracking-tight">Data Anggota &amp; Akun Gmail</h1>
+                <p class="text-sm text-muted mt-0.5">Daftar anggota Saka Wira Kartika beserta alamat Gmail yang terdaftar.</p>
+              </div>
+              ${editable ? `<button type="button" id="btn-add-member" class="btn btn-primary text-xs">+ Tambah Anggota</button>` : ''}
+            </div>
+
+            <div class="surface-card rounded-xl overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-sm">
+                  <thead>
+                    <tr class="surface-elevated border-b border-base text-xs uppercase text-muted">
+                      <th class="py-3 px-4">Nama &amp; Pangkalan</th>
+                      <th class="py-3 px-4">NTA</th>
+                      <th class="py-3 px-4">Gmail Anggota</th>
+                      <th class="py-3 px-4">Krida</th>
+                      <th class="py-3 px-4">Jabatan</th>
+                      ${editable ? `<th class="py-3 px-4 text-right">Aksi</th>` : ''}
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[var(--border-color)]">
+                    ${store.members.map(m => `
+                      <tr>
+                        <td class="py-3 px-4">
+                          <div class="font-bold">${escapeHTML(m.nama)}</div>
+                          <div class="text-xs text-muted">${escapeHTML(m.pangkalan || '-')}</div>
+                        </td>
+                        <td class="py-3 px-4 font-mono-num">${escapeHTML(m.nta)}</td>
+                        <td class="py-3 px-4 font-mono-num text-xs">${escapeHTML(m.gmail || '-')}</td>
+                        <td class="py-3 px-4">${escapeHTML(m.krida)}</td>
+                        <td class="py-3 px-4"><span class="badge-status badge-neutral">${escapeHTML(m.jabatan)}</span></td>
+                        ${editable ? `
+                          <td class="py-3 px-4 text-right">
+                            <button type="button" class="btn btn-danger min-h-[34px] px-2.5 text-xs" data-del-member="${escapeHTML(m.id)}">Hapus</button>
+                          </td>
+                        ` : ''}
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+
+        if (editable) {
+          document.getElementById('btn-add-member').addEventListener('click', () => {
+            openModal({
+              title: 'Tambah Anggota Baru',
+              bodyHTML: `
+                <form id="add-member-form" class="space-y-3">
+                  <div><label class="block text-xs font-bold text-muted mb-1">Nama Lengkap</label><input type="text" id="nm-nama" class="form-input" required></div>
+                  <div><label class="block text-xs font-bold text-muted mb-1">NTA</label><input type="text" id="nm-nta" class="form-input font-mono-num" required></div>
+                  <div><label class="block text-xs font-bold text-muted mb-1">Gmail Anggota (@gmail.com)</label><input type="email" id="nm-gmail" class="form-input font-mono-num" placeholder="nama@gmail.com" required></div>
+                  <div><label class="block text-xs font-bold text-muted mb-1">Krida</label><select id="nm-krida" class="form-input">${KRIDA_LIST.map(k => `<option value="${k}">${k}</option>`).join('')}</select></div>
+                  <div><label class="block text-xs font-bold text-muted mb-1">Pangkalan</label><input type="text" id="nm-pangkalan" class="form-input" placeholder="SMAN / SMKN ..."></div>
+                </form>
+              `,
+              footerHTML: `<button type="button" id="nm-cancel" class="btn btn-secondary">Batal</button><button type="submit" form="add-member-form" class="btn btn-primary">Simpan</button>`,
+              onMount: () => {
+                document.getElementById('nm-cancel').addEventListener('click', closeModal);
+                document.getElementById('add-member-form').addEventListener('submit', e => {
+                  e.preventDefault();
+                  const gmail = document.getElementById('nm-gmail').value.trim().toLowerCase();
+                  if (!gmail.endsWith('@gmail.com')) { showToast('Email anggota wajib @gmail.com', 'error'); return; }
+                  store.members.push({
+                    id: generateId('m'),
+                    nama: document.getElementById('nm-nama').value.trim(),
+                    nta: document.getElementById('nm-nta').value.trim(),
+                    gmail,
+                    krida: document.getElementById('nm-krida').value,
+                    jabatan: 'Anggota',
+                    pangkalan: document.getElementById('nm-pangkalan').value.trim()
+                  });
+                  saveStore();
+                  closeModal();
+                  renderCurrentView();
+                  showToast('Anggota baru berhasil ditambahkan.');
+                });
+              }
+            });
+          });
+
+          document.querySelectorAll('[data-del-member]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              if (!canManageMembers() || isReadOnlyRole()) return;
+              store.members = store.members.filter(x => x.id !== btn.getAttribute('data-del-member'));
+              saveStore();
+              renderCurrentView();
+              showToast('Anggota dihapus.');
+            });
+          });
+        }
+      }
+
+      /* ======================================================================
+         VIEW 7: PENGATURAN, DOWNLOAD & MONGODB CLI
+         ====================================================================== */
+      const MONGODB_CLI_SNIPPET = `# ==========================================================
+# SITARA - SAKA WIRA KARTIKA | MONGODB CLI (mongosh & Node)
+# ==========================================================
+
+# 1. Jalankan di mongosh untuk membuat database & indeks:
+use sitara_swk
+db.users_gmail.createIndex({ gmail: 1 }, { unique: true })
+db.attendance_sessions.createIndex({ date: -1, jenis: 1 })
+db.weekly_dues.createIndex({ date: 1, memberId: 1 }, { unique: true })
+
+# 2. Impor file JSON hasil ekspor SITARA menggunakan mongoimport:
+# Ekstrak koleksi dari SITARA_MongoDB_Export.json lalu impor:
+mongoimport --db sitara_swk --collection users_gmail --file users_gmail.json --jsonArray
+mongoimport --db sitara_swk --collection attendance_records --file attendance_records.json --jsonArray
+mongoimport --db sitara_swk --collection weekly_dues --file weekly_dues.json --jsonArray
+mongoimport --db sitara_swk --collection meeting_minutes --file meeting_minutes.json --jsonArray
+
+# 3. Node.js CLI Sync Script (simpan sebagai sync-sitara.js):
+# npm install mongodb
+# node sync-sitara.js SITARA_MongoDB_Export.json`;
+
+      const NODE_CLI_SCRIPT = `#!/usr/bin/env node
+// SITARA MongoDB CLI Importer (Node.js)
+// Jalankan: npm install mongodb && node sync-sitara.js SITARA_MongoDB_Export.json
+const fs = require('fs');
+const { MongoClient } = require('mongodb');
+
+const MONGO_URI = process.env.MONGO_URI || 'mongodb://127.0.0.1:27017';
+const DB_NAME = 'sitara_swk';
+const filePath = process.argv[2] || 'SITARA_MongoDB_Export.json';
+
+async function main() {
+  const payload = JSON.parse(fs.readFileSync(filePath, 'utf8'));
+  const client = new MongoClient(MONGO_URI);
+  await client.connect();
+  const db = client.db(DB_NAME);
+
+  if (payload.users_gmail?.length) {
+    for (const u of payload.users_gmail) {
+      await db.collection('users_gmail').updateOne({ gmail: u.gmail }, { $set: u }, { upsert: true });
+    }
+  }
+  if (payload.attendance_sessions?.length) {
+    for (const s of payload.attendance_sessions) {
+      await db.collection('attendance_sessions').updateOne({ id: s.id }, { $set: s }, { upsert: true });
+    }
+  }
+  if (payload.attendance_records?.length) {
+    for (const r of payload.attendance_records) {
+      await db.collection('attendance_records').updateOne({ sessionId: r.sessionId, memberId: r.memberId }, { $set: r }, { upsert: true });
+    }
+  }
+  if (payload.weekly_dues?.length) {
+    for (const d of payload.weekly_dues) {
+      await db.collection('weekly_dues').updateOne({ key: d.key }, { $set: d }, { upsert: true });
+    }
+  }
+  if (payload.meeting_minutes?.length) {
+    for (const m of payload.meeting_minutes) {
+      await db.collection('meeting_minutes').updateOne({ id: m.id }, { $set: m }, { upsert: true });
+    }
+  }
+
+  console.log('Sinkronisasi SITARA ke MongoDB selesai:', DB_NAME);
+  await client.close();
+}
+main().catch(err => { console.error(err); process.exit(1); });
+`;
+
+      function renderPengaturanView(container) {
+        const readOnly = isReadOnlyRole();
+        container.innerHTML = `
+          <div class="space-y-6">
+            <div>
+              <h1 class="text-2xl font-extrabold tracking-tight">Pengaturan, Unduh &amp; MongoDB CLI</h1>
+              <p class="text-sm text-muted mt-0.5">Kelola logo asli, ekspor JSON siap MongoDB, unduh aplikasi (.html), dan salin perintah CLI.</p>
+            </div>
+
+            <!-- Logo 3 Lapis -->
+            <section class="surface-card rounded-xl p-5">
+              <h2 class="text-base font-bold mb-1">Logo Saka Wira Kartika (Tanpa Modifikasi Piksel)</h2>
+              <p class="text-xs text-muted mb-4">Unggah file asli <strong>absensi koramil_3.jpeg</strong>. Ditampilkan 100% mentah di atas wadah putih murni (#FFFFFF).</p>
+              <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <div id="settings-logo-preview" class="logo-white-box w-24 h-24 rounded-xl p-1.5 flex items-center justify-center shrink-0 overflow-hidden">${getLogoMarkup()}</div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" id="btn-set-logo" class="btn btn-primary text-xs" ${readOnly ? 'disabled' : ''}>Pilih File Logo Asli</button>
+                  <button type="button" id="btn-reset-logo" class="btn btn-secondary text-xs" ${readOnly || !store.customLogoDataUrl ? 'disabled' : ''}>Reset ke Lambang Bawaan</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Download Aplikasi & Ekspor MongoDB -->
+            <section class="surface-card rounded-xl p-5 space-y-4">
+              <div>
+                <h2 class="text-base font-bold mb-1">Unduh Aplikasi &amp; Ekspor Data MongoDB</h2>
+                <p class="text-xs text-muted">Unduh salinan aplikasi ini untuk dijalankan langsung di Desktop atau HP, serta ekspor data JSON siap impor MongoDB.</p>
+              </div>
+              <div class="flex flex-wrap gap-2.5">
+                <button type="button" id="btn-download-html" class="btn btn-primary text-xs">Unduh Aplikasi (.html)</button>
+                <button type="button" id="btn-export-mongo-json" class="btn btn-gold text-xs">Ekspor JSON untuk MongoDB CLI</button>
+                <button type="button" id="btn-download-node-cli" class="btn btn-secondary text-xs">Unduh Script Node.js CLI (.js)</button>
+              </div>
+            </section>
+
+            <!-- MongoDB CLI Panel -->
+            <section class="surface-card rounded-xl p-5 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-base font-bold">Kode CLI MongoDB (mongosh &amp; mongoimport)</h2>
+                  <p class="text-xs text-muted">Menyimpan akun Gmail anggota yang login, rekapan absensi, kas mingguan, dan notulen.</p>
+                </div>
+                <button type="button" id="btn-copy-mongo-cli" class="btn btn-secondary min-h-[36px] px-3 text-xs">Salin CLI</button>
+              </div>
+              <pre class="p-4 rounded-xl bg-[#0D1712] text-[#E4C067] font-mono-num text-xs overflow-x-auto leading-relaxed">${escapeHTML(MONGODB_CLI_SNIPPET)}</pre>
+            </section>
+
+            <!-- Reset Simulasi -->
+            ${!readOnly ? `
+              <section class="surface-card rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h2 class="text-base font-bold">Reset Data Simulasi</h2>
+                  <p class="text-xs text-muted">Kembalikan data contoh awal Saka Wira Kartika.</p>
+                </div>
+                <button type="button" id="btn-reset-seed" class="btn btn-danger text-xs">Reset ke Data Awal</button>
+              </section>
+            ` : ''}
+          </div>
+        `;
+
+        if (!readOnly) {
+          document.getElementById('btn-set-logo').addEventListener('click', triggerRawLogoPicker);
+          document.getElementById('btn-reset-logo').addEventListener('click', () => {
+            store.customLogoDataUrl = null;
+            saveStore();
+            probeLocalLogoFile();
+            renderCurrentView();
+          });
+          document.getElementById('btn-reset-seed').addEventListener('click', () => {
+            store = createSeedData();
+            saveStore();
+            renderCurrentView();
+            showToast('Data simulasi awal telah dipulihkan.');
+          });
+        }
+
+        document.getElementById('btn-download-html').addEventListener('click', () => {
+          const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          downloadFile(htmlContent, 'SITARA-SakaWiraKartika.html', 'text/html;charset=utf-8;');
+          showToast('File aplikasi SITARA (.html) berhasil diunduh.');
+        });
+
+        document.getElementById('btn-export-mongo-json').addEventListener('click', () => {
+          const attendance_records = [];
+          store.sessions.forEach(s => {
+            Object.entries(s.records || {}).forEach(([memberId, rec]) => {
+              const m = store.members.find(x => x.id === memberId);
+              attendance_records.push({
+                sessionId: s.id,
+                jenis: s.jenis,
+                date: s.date,
+                namaAcara: s.namaAcara,
+                memberId,
+                nama: m ? m.nama : '',
+                gmail: m ? m.gmail : '',
+                status: rec.status,
+                time: rec.time,
+                method: rec.method,
+                note: rec.note || ''
+              });
+            });
+          });
+          const weekly_dues = Object.entries(store.dues.records || {}).map(([key, val]) => {
+            const [date, memberId] = key.split('|');
+            return { key, date, memberId, ...val };
+          });
+          const payload = {
+            exportedAt: new Date().toISOString(),
+            users_gmail: store.usersGmail,
+            attendance_sessions: store.sessions.map(s => ({ id: s.id, jenis: s.jenis, date: s.date, namaAcara: s.namaAcara })),
+            attendance_records,
+            weekly_dues,
+            meeting_minutes: store.minutes
+          };
+          downloadFile(JSON.stringify(payload, null, 2), `SITARA_MongoDB_Export_${getTodayISO()}.json`, 'application/json');
+          showToast('JSON siap impor MongoDB berhasil diunduh.');
+        });
+
+        document.getElementById('btn-download-node-cli').addEventListener('click', () => {
+          downloadFile(NODE_CLI_SCRIPT, 'sync-sitara.js', 'application/javascript');
+          showToast('Script Node.js CLI (sync-sitara.js) berhasil diunduh.');
+        });
+
+        document.getElementById('btn-copy-mongo-cli').addEventListener('click', () => {
+          copyTextToClipboard(MONGODB_CLI_SNIPPET);
+          showToast('Perintah MongoDB CLI disalin.');
+        });
+      }
+
+      /* ======================================================================
+         OFFICIAL PRINT HELPER, CLIPBOARD, DOWNLOAD, MODAL & TOAST
+         ====================================================================== */
+      function printDocument({ title, subtitle, bodyHTML, leftSigTitle, leftSigName, leftSigId, rightSigTitle, rightSigName, rightSigId }) {
+        const container = document.getElementById('print-report-container');
+        container.innerHTML = `
+          <div class="print-header">
+            <div class="print-logo">${getLogoMarkup()}</div>
+            <div>
+              <div style="font-size:16px;font-weight:800;">GERAKAN PRAMUKA SAKA WIRA KARTIKA</div>
+              <div style="font-size:14px;font-weight:700;">${escapeHTML(store.settings.koramil)}</div>
+              <div style="font-size:12px;">${escapeHTML(store.settings.kodim)} | Aplikasi Absensi SITARA</div>
+            </div>
+          </div>
+          <div style="text-align:center;margin-bottom:14px;">
+            <div style="font-size:14px;font-weight:800;text-decoration:underline;">${escapeHTML(title)}</div>
+            <div style="font-size:11px;margin-top:3px;">${escapeHTML(subtitle)}</div>
+          </div>
+          ${bodyHTML}
+          <div class="print-signatures">
+            <div class="print-sig-box">
+              <div style="font-weight:700;">${escapeHTML(leftSigTitle)}</div>
+              <div class="print-sig-space"></div>
+              <div style="font-weight:700;text-decoration:underline;">${escapeHTML(leftSigName || '....................')}</div>
+              <div style="font-size:11px;">${escapeHTML(leftSigId || '')}</div>
+            </div>
+            <div class="print-sig-box">
+              <div>${escapeHTML(formatDateID(getTodayISO()))}</div>
+              <div style="font-weight:700;">${escapeHTML(rightSigTitle)}</div>
+              <div class="print-sig-space"></div>
+              <div style="font-weight:700;text-decoration:underline;">${escapeHTML(rightSigName || '....................')}</div>
+              <div style="font-size:11px;">${escapeHTML(rightSigId || '')}</div>
+            </div>
+          </div>
+        `;
+        window.print();
+      }
+
+      function downloadFile(content, filename, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      function copyTextToClipboard(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      }
+
+      function showToast(msg, type = 'success') {
+        const c = document.getElementById('toast-container');
+        if (!c) return;
+        const el = document.createElement('div');
+        el.className = 'pointer-events-auto rounded-lg border px-4 py-3 text-xs sm:text-sm font-semibold shadow-md';
+        if (type === 'error') {
+          el.style.backgroundColor = 'var(--danger-bg)'; el.style.color = 'var(--danger-text)'; el.style.borderColor = 'var(--danger-solid)';
+        } else if (type === 'info') {
+          el.style.backgroundColor = 'var(--status-izin-bg)'; el.style.color = 'var(--status-izin-text)'; el.style.borderColor = 'var(--status-izin-border)';
+        } else {
+          el.style.backgroundColor = 'var(--status-hadir-bg)'; el.style.color = 'var(--status-hadir-text)'; el.style.borderColor = 'var(--status-hadir-border)';
+        }
+        el.textContent = msg;
+        c.appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }
+
+      function openModal({ title, bodyHTML, footerHTML = '', maxWidth = 'max-w-md', onMount = null }) {
+        const root = document.getElementById('modal-root');
+        root.innerHTML = `
+          <div class="surface-card rounded-xl w-full ${maxWidth} max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-base">
+              <h2 class="text-base font-extrabold">${escapeHTML(title)}</h2>
+              <button type="button" id="modal-x" class="w-9 h-9 rounded-lg flex items-center justify-center text-muted hover:bg-[var(--bg-elevated)]">&times;</button>
+            </div>
+            <div class="p-5 overflow-y-auto flex-1">${bodyHTML}</div>
+            ${footerHTML ? `<div class="px-5 py-3 border-t border-base surface-elevated flex justify-end gap-2">${footerHTML}</div>` : ''}
+          </div>
+        `;
+        root.classList.remove('hidden');
+        root.classList.add('flex');
+        document.getElementById('modal-x').addEventListener('click', closeModal);
+        root.onclick = e => { if (e.target === root) closeModal(); };
+        if (onMount) onMount();
+      }
+
+      function closeModal() {
+        const root = document.getElementById('modal-root');
+        root.classList.add('hidden');
+        root.classList.remove('flex');
+        root.innerHTML = '';
+      }
+
+      function openMobileDrawer() {
+        document.getElementById('mobile-drawer').classList.remove('hidden');
+      }
+
+      function closeMobileDrawer() {
+        document.getElementById('mobile-drawer').classList.add('hidden');
+      }
+
+      function applyTheme() {
+        const dark = store.theme === 'dark';
+        document.documentElement.classList.toggle('dark', dark);
+        document.querySelectorAll('.theme-icon-slot').forEach(s => { s.innerHTML = dark ? ICON_SUN : ICON_MOON; });
+        document.querySelectorAll('.theme-label-slot').forEach(s => { s.textContent = dark ? 'Mode Terang' : 'Mode Gelap'; });
+      }
+
+      /* ======================================================================
+         DEMO ACCOUNTS MODAL
+         ====================================================================== */
+      function openDemoAccountsModal() {
+        openModal({
+          title: 'Akun Demo & Info Login SITARA',
+          maxWidth: 'max-w-lg',
+          bodyHTML: `
+            <div class="space-y-2.5 text-xs">
+              <p class="text-muted">Klik tombol <strong>Masuk</strong> untuk langsung menguji hak akses setiap peran:</p>
+              <div class="surface-elevated rounded-lg p-3 flex items-center justify-between gap-2">
+                <div><div class="font-bold">Anggota (Gmail)</div><div class="font-mono-num text-muted">raka.pratama@gmail.com</div></div>
+                <button type="button" class="btn btn-primary min-h-[34px] px-3 text-xs" data-quick-login="anggota">Masuk</button>
+              </div>
+              <div class="surface-elevated rounded-lg p-3 flex items-center justify-between gap-2">
+                <div><div class="font-bold">Pemantau (Non-Gmail)</div><div class="font-mono-num text-muted">pemantau_swk / sitara2026</div></div>
+                <button type="button" class="btn btn-primary min-h-[34px] px-3 text-xs" data-quick-login="pemantau">Masuk</button>
+              </div>
+              <div class="surface-elevated rounded-lg p-3 flex items-center justify-between gap-2">
+                <div><div class="font-bold">Pembina (Akun Google)</div><div class="font-mono-num text-muted">pembina.swk@gmail.com</div></div>
+                <button type="button" class="btn btn-primary min-h-[34px] px-3 text-xs" data-quick-login="pembina">Masuk</button>
+              </div>
+              <div class="surface-elevated rounded-lg p-3 flex items-center justify-between gap-2">
+                <div><div class="font-bold">Krani / Sekretaris</div><div class="font-mono-num text-muted">krani_swk / krani2026</div></div>
+                <button type="button" class="btn btn-primary min-h-[34px] px-3 text-xs" data-quick-login="krani">Masuk</button>
+              </div>
+              <div class="surface-elevated rounded-lg p-3 flex items-center justify-between gap-2">
+                <div><div class="font-bold">Jurang / Juru Uang</div><div class="font-mono-num text-muted">jurang_swk / jurang2026</div></div>
+                <button type="button" class="btn btn-primary min-h-[34px] px-3 text-xs" data-quick-login="jurang">Masuk</button>
+              </div>
+              <div class="surface-elevated rounded-lg p-3 flex items-center justify-between gap-2 border" style="border-color: var(--accent-gold-bright);">
+                <div><div class="font-bold">Ketua Saka (Read-Only)</div><div class="font-mono-num text-muted">ketua_saka / ketua2026</div></div>
+                <button type="button" class="btn btn-gold min-h-[34px] px-3 text-xs" data-quick-login="ketua">Masuk</button>
+              </div>
+              <div class="surface-elevated rounded-lg p-3 flex items-center justify-between gap-2 border" style="border-color: var(--accent-gold-bright);">
+                <div><div class="font-bold">Wakil Ketua Saka (Read-Only)</div><div class="font-mono-num text-muted">wakil_ketua / wakil2026</div></div>
+                <button type="button" class="btn btn-gold min-h-[34px] px-3 text-xs" data-quick-login="wakil_ketua">Masuk</button>
+              </div>
+            </div>
+          `,
+          onMount: () => {
+            document.querySelectorAll('[data-quick-login]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const role = btn.getAttribute('data-quick-login');
+                closeModal();
+                if (role === 'anggota') {
+                  const m = store.members[0];
+                  recordGmailLogin(m.gmail, m.nama, m.nta, m.krida, 'anggota');
+                  loginAs({ role: 'anggota', name: m.nama, label: 'Anggota (Gmail)', email: m.gmail, memberId: m.id, nta: m.nta, krida: m.krida });
+                } else if (role === 'pembina') {
+                  recordGmailLogin('pembina.swk@gmail.com', 'Serma Budi Santoso', 'NRP. 2104012345', 'Pembina', 'pembina');
+                  loginAs({ role: 'pembina', name: 'Serma Budi Santoso', label: 'Pembina (Google)', email: 'pembina.swk@gmail.com' });
+                } else {
+                  const key = role === 'pemantau' ? 'pemantau_swk' : role === 'krani' ? 'krani_swk' : role === 'jurang' ? 'jurang_swk' : role === 'ketua' ? 'ketua_saka' : 'wakil_ketua';
+                  const acc = NON_GMAIL_ACCOUNTS[key];
+                  loginAs({ role: acc.role, name: acc.name, label: acc.label, username: key });
+                }
+              });
+            });
+          }
+        });
+      }
+
+      /* ======================================================================
+         INITIALIZATION
+         ====================================================================== */
+      function initApp() {
+        applyTheme();
+        renderLogos();
+        probeLocalLogoFile();
+
+        // Login tab switching
+        document.querySelectorAll('.login-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tab = btn.getAttribute('data-login-tab');
+            document.querySelectorAll('.login-tab-btn').forEach(b => {
+              const active = b.getAttribute('data-login-tab') === tab;
+              b.classList.toggle('bg-[#1B4332]', active);
+              b.classList.toggle('text-white', active);
+              b.classList.toggle('text-muted', !active);
+            });
+            document.getElementById('form-login-anggota').classList.toggle('hidden', tab !== 'anggota');
+            document.getElementById('form-login-pembina').classList.toggle('hidden', tab !== 'pembina');
+            document.getElementById('form-login-petugas').classList.toggle('hidden', tab !== 'petugas');
+            document.getElementById('login-error-box').classList.add('hidden');
+          });
+        });
+
+        const showLoginError = (msg) => {
+          const box = document.getElementById('login-error-box');
+          box.textContent = msg;
+          box.classList.remove('hidden');
+        };
+
+        // Submit Anggota (Gmail)
+        document.getElementById('form-login-anggota').addEventListener('submit', e => {
+          e.preventDefault();
+          const gmail = document.getElementById('login-anggota-gmail').value.trim().toLowerCase();
+          if (!gmail.endsWith('@gmail.com')) {
+            showLoginError('Login anggota wajib menggunakan alamat @gmail.com.');
+            return;
+          }
+          let m = store.members.find(x => (x.gmail || '').toLowerCase() === gmail);
+          if (!m) {
+            const nama = document.getElementById('login-anggota-nama').value.trim();
+            const nta = document.getElementById('login-anggota-nta').value.trim();
+            const krida = document.getElementById('login-anggota-krida').value;
+            if (!nama || !nta) {
+              showLoginError('Gmail belum terdaftar. Isi Nama Lengkap dan NTA untuk pendaftaran otomatis.');
+              return;
+            }
+            m = { id: generateId('m'), nama, nta, gmail, krida, jabatan: 'Anggota', pangkalan: '' };
+            store.members.push(m);
+            saveStore();
+          }
+          recordGmailLogin(m.gmail, m.nama, m.nta, m.krida, 'anggota');
+          loginAs({ role: 'anggota', name: m.nama, label: 'Anggota (Gmail)', email: m.gmail, memberId: m.id, nta: m.nta, krida: m.krida });
+        });
+
+        // Submit Pembina (Google)
+        document.getElementById('form-login-pembina').addEventListener('submit', e => {
+          e.preventDefault();
+          const gmail = document.getElementById('login-pembina-gmail').value.trim().toLowerCase();
+          if (!gmail.endsWith('@gmail.com')) {
+            showLoginError('Akun Pembina wajib menggunakan akun Google (@gmail.com).');
+            return;
+          }
+          const nama = document.getElementById('login-pembina-nama').value.trim() || store.settings.pamongNama || 'Pembina Saka';
+          recordGmailLogin(gmail, nama, store.settings.pamongNrp, 'Pembina', 'pembina');
+          loginAs({ role: 'pembina', name: nama, label: 'Pembina (Google)', email: gmail });
+        });
+
+        // Submit Petugas / Pimpinan (Non-Gmail)
+        document.getElementById('form-login-petugas').addEventListener('submit', e => {
+          e.preventDefault();
+          const user = document.getElementById('login-petugas-user').value.trim().toLowerCase();
+          const pass = document.getElementById('login-petugas-pass').value;
+          const acc = NON_GMAIL_ACCOUNTS[user];
+          if (!acc || acc.pass !== pass) {
+            showLoginError('Username atau kata sandi Petugas/Pimpinan salah. Klik "Akun Demo / Info Login" untuk melihat kredensial.');
+            return;
+          }
+          loginAs({ role: acc.role, name: acc.name, label: acc.label, username: user });
+        });
+
+        document.getElementById('btn-open-demo-info').addEventListener('click', openDemoAccountsModal);
+
+        // Global actions
+        document.querySelectorAll('[data-action="pick-raw-logo"]').forEach(b => b.addEventListener('click', triggerRawLogoPicker));
+        document.getElementById('global-logo-file-input').addEventListener('change', e => handleRawLogoFileSelected(e.target.files && e.target.files[0]));
+        document.querySelectorAll('.theme-toggle-btn').forEach(b => b.addEventListener('click', () => {
+          store.theme = store.theme === 'dark' ? 'light' : 'dark';
+          saveStore();
+          applyTheme();
+        }));
+        document.querySelectorAll('[data-action="logout"]').forEach(b => b.addEventListener('click', logout));
+        document.getElementById('btn-open-mobile-drawer').addEventListener('click', openMobileDrawer);
+        document.getElementById('btn-close-mobile-drawer').addEventListener('click', closeMobileDrawer);
+        document.getElementById('mobile-drawer').addEventListener('click', e => { if (e.target.id === 'mobile-drawer') closeMobileDrawer(); });
+      }
+
+      window.addEventListener('DOMContentLoaded', initApp);
+    })();
+  </script>
+</body>
+</html>
